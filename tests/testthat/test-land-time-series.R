@@ -5,9 +5,18 @@ series_fixture <- function(y, codes = 3, years = 1985:(1984 + length(y))) {
   d
 }
 
+# Several classes in one input: series_fixture_set("3" = y1, "15" = y2).
+series_fixture_set <- function(...) {
+  y <- list(...); codes <- as.numeric(names(y))
+  parts <- Map(series_fixture, y, codes)
+  d <- do.call(rbind, unname(parts))
+  attr(d, "metadata") <- attr(parts[[1]], "metadata")
+  attr(d, "class_dictionary") <- .biomastats_dictionary(10, codes)
+  d
+}
+
 test_that("preparation preserves the native dictionary and data contract", {
-  x <- 0:19; a <- series_fixture(100 + x, 3); b <- series_fixture(200 - x, 15)
-  d <- rbind(a, b); attr(d, "metadata") <- attr(a, "metadata"); attr(d, "class_dictionary") <- .biomastats_dictionary(10, c(3, 15))
+  x <- 0:19; d <- series_fixture_set("3" = 100 + x, "15" = 200 - x)
   out <- land_time_series(d)
   expect_s3_class(out, "biomastats_time_series")
   expect_equal(out$class_dictionary$color, attr(d, "class_dictionary")$color)
@@ -16,8 +25,7 @@ test_that("preparation preserves the native dictionary and data contract", {
 })
 
 test_that("correlation compares two chosen series with association and significance", {
-  x <- 0:29; a <- series_fixture(100 + x + sin(x), 3); b <- series_fixture(200 - 2 * x - sin(x), 15)
-  d <- rbind(a, b); attr(d, "metadata") <- attr(a, "metadata"); attr(d, "class_dictionary") <- .biomastats_dictionary(10, c(3, 15))
+  x <- 0:29; d <- series_fixture_set("3" = 100 + x + sin(x), "15" = 200 - 2 * x - sin(x))
   z <- series_correlation(land_time_series(d), 3, 15)
   expect_s3_class(z, "biomastats_series_correlation")
   expect_lt(z$association$estimate, -.99)
@@ -97,8 +105,8 @@ test_that("dense curves and recovered threshold kernels agree with their models"
 
 test_that("serial adjustment, transformations and input checks", {
   set.seed(10); x <- 0:29
-  a <- series_fixture(100 + x + rnorm(30)); b <- series_fixture(100 + 2 * x + rnorm(30), 15)
-  d <- rbind(a, b); attr(d, "class_dictionary") <- .biomastats_dictionary(10, c(3, 15))
+  d <- series_fixture_set("3" = 100 + x + rnorm(30), "15" = 100 + 2 * x + rnorm(30))
+  a <- d[d$land_class == 3, ]; b <- d[d$land_class == 15, ]
   z <- series_correlation(d, 3, 15, transformation = "detrended")
   expect_equal(z$paired$area_x, as.numeric(residuals(lm(a$area ~ a$year))))
   expect_lte(z$association$n_effective, z$association$n)
@@ -108,4 +116,91 @@ test_that("serial adjustment, transformations and input checks", {
   expect_equal(k$association$estimate, unname(cor(a$area, b$area, method = "kendall")))
   expect_error(series_correlation(d[-5, ], 3, 15), "consecutivos")
   expect_error(series_correlation(d, 3, 3), "distintas")
+})
+
+# ---- Several pairs and multiple testing --------------------------------------
+
+family_fixture <- function() {
+  set.seed(42); shared <- cumsum(rnorm(30))
+  series_fixture_set("3" = 50 + shared + rnorm(30, sd = .3), "15" = 90 - shared + rnorm(30, sd = .3),
+                     "21" = 40 + cumsum(rnorm(30)), "39" = 60 + cumsum(rnorm(30)))
+}
+
+test_that("a single pair keeps its contract and is not adjusted", {
+  d <- family_fixture()
+  z <- series_correlation(d, 3, 15, build_plot = FALSE)
+  expect_named(z, c("data", "paired", "association", "class_dictionary", "metadata", "plots"))
+  expect_named(z$association, c("series_x", "series_y", "transformation", "method", "n", "estimate",
+                                "p_value", "n_effective", "p_serial"))
+  expect_warning(series_correlation(d, 3, 15, build_plot = FALSE, p_adjust = "BH"), "p_adjust")
+  expect_no_warning(series_correlation(d, 3, 15, build_plot = FALSE, p_adjust = "none"))
+})
+
+test_that("all pairs reproduce the pairwise calls, for every transformation and method", {
+  d <- family_fixture()
+  for (transformation in c("level", "difference", "detrended")) for (method in c("pearson", "spearman", "kendall")) {
+    z <- series_correlation(d, transformation = transformation, method = method, build_plot = FALSE)
+    a <- z$association
+    expect_equal(nrow(a), choose(4, 2))
+    single <- do.call(rbind, lapply(seq_len(nrow(a)), function(i)
+      series_correlation(d, a$series_x[i], a$series_y[i], transformation = transformation,
+                         method = method, build_plot = FALSE)$association))
+    expect_equal(a[names(single)], single)
+    expect_equal(z$multiplicity$p_column, if (method == "pearson") "p_serial" else "p_value")
+    expect_equal(a$p_adjusted, p.adjust(a[[z$multiplicity$p_column]], "BH"))
+  }
+})
+
+test_that("Benjamini-Hochberg follows its definition and the other methods are available", {
+  d <- family_fixture()
+  p <- series_correlation(d, build_plot = FALSE)$association$p_serial
+  m <- length(p); o <- order(p)
+  bh <- numeric(m); bh[o] <- pmin(1, rev(cummin(rev(p[o] * m / seq_len(m)))))
+  adjusted <- function(method) series_correlation(d, build_plot = FALSE, p_adjust = method)$association$p_adjusted
+  expect_equal(adjusted("BH"), bh)
+  expect_equal(adjusted("BY"), pmin(1, bh * sum(1 / seq_len(m))))
+  expect_equal(adjusted("bonferroni"), pmin(1, p * m))
+  expect_equal(adjusted("holm"), p.adjust(p, "holm"))
+  expect_equal(adjusted("none"), p)
+  expect_error(series_correlation(d, p_adjust = "fdr2"), "arg")
+})
+
+test_that("the family is the set of distinct pairs that was requested", {
+  d <- family_fixture()
+  pairs <- function(...) {
+    a <- series_correlation(d, ..., build_plot = FALSE)$association
+    paste(a$series_x, a$series_y)
+  }
+  expect_equal(pairs(c(39, 15, 3)), c("39 15", "39 3", "15 3"))
+  expect_equal(pairs(39, c(3, 15, 21)), c("39 3", "39 15", "39 21"))
+  expect_setequal(pairs(c(3, 15), c(3, 15, 39)), c("15 3", "3 39", "15 39"))
+  expect_error(pairs(39), "series_y")
+  expect_error(pairs(series_y = c(3, 15)), "series_x")
+  expect_error(pairs(c(3, 3)), "distintas")
+  expect_error(pairs(c(3, 15, 99)), "99")
+  expect_error(series_correlation(d[-5, ], build_plot = FALSE), "consecutivos")
+})
+
+test_that("pairs with a constant series have no test and do not count", {
+  y <- cumsum(c(1, -2, 3, 1, -1, 2, -3, 1, 2, -1))
+  d <- series_fixture_set("3" = 50 + y, "15" = 80 - y + sin(1:10), "39" = 20 + cos(1:10), "33" = rep(5, 10))
+  z <- series_correlation(d)
+  constant <- z$association$series_x == 33 | z$association$series_y == 33
+  expect_equal(sum(constant), 3)
+  expect_true(all(is.na(z$association$p_adjusted[constant])))
+  expect_equal(z$multiplicity[c("pairs", "n_tests")], list(pairs = 6L, n_tests = 3L))
+  expect_equal(z$association$p_adjusted[!constant], p.adjust(z$association$p_serial[!constant], "BH"))
+  expect_no_error(ggplot2::ggplot_build(z$plots$matrix))
+})
+
+test_that("the coefficient matrix is an editable ggplot with labels in both languages", {
+  d <- family_fixture()
+  pt <- series_correlation(d); en <- series_correlation(d, language = "en", p_adjust = "BY")
+  expect_named(pt$plots, "matrix")
+  for (z in list(pt, en)) expect_s3_class(ggplot2::ggplot_build(z$plots$matrix), "ggplot_built")
+  expect_match(pt$plots$matrix$labels$caption, "BH; 6 testes", fixed = TRUE)
+  expect_match(en$plots$matrix$labels$caption, "BY; 6 tests", fixed = TRUE)
+  restored <- tempfile(fileext = ".rds"); on.exit(unlink(restored))
+  saveRDS(pt, restored)
+  expect_equal(readRDS(restored)$association, pt$association)
 })

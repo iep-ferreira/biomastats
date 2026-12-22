@@ -31,6 +31,21 @@ r = `r num(assoc$estimate, 2)` (p = `r num(assoc$p_value, 2)`; p corrigido =
 evidente nos níveis, ao longo de vários anos, mas as variações de um ano para o
 outro não andam juntas.
 
+Ao comparar muitas classes, alguns pares parecem associados por acaso. Sem
+indicar as classes, a função testa todos os pares e ajusta os p-valores para
+testes múltiplos, por padrão com a taxa de falsas descobertas de
+Benjamini-Hochberg (`p_adjust = "BH"`):
+
+```{r correlacao-pares, fig.height=5}
+pares <- series_correlation(series, transformation = "difference")
+pares$association[c("series_x", "series_y", "estimate", "p_serial", "p_adjusted")]
+pares$plots$matrix
+```
+
+O ajuste considera apenas os pares da mesma chamada. Ele também não corrige um
+efeito próprio desses dados: como a área total é constante, o ganho de uma classe
+exige a perda de outra, o que favorece correlações negativas.
+
 ## Regimes e pontos de mudança {-}
 
 `series_fit_regime()` ajusta uma curva contínua com transições entre regimes. O

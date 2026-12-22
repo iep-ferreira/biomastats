@@ -50,7 +50,7 @@ For full documentation, run `?function_name` in R.
 |:--|:--|:--|
 | `class_diversity()` | Richness, Shannon, Pielou, Simpson, Hill numbers and dominance per year | `get_area()` |
 | `land_time_series()` | Extracts the annual series of selected classes | `get_area()$time_series` |
-| `series_correlation()` | Association between two series, corrected for autocorrelation | `land_time_series()` |
+| `series_correlation()` | Association between series, corrected for autocorrelation and multiple testing | `land_time_series()` |
 | `series_fit_regime()` | Continuous regimes with one or more transitions and bootstrap intervals | `land_time_series()` |
 | `series_diagnostics()` | Residuals, autocorrelation and goodness of fit | `series_fit_regime()` |
 | `series_forecast()` | Projection of the fitted regime, with an interval | `series_fit_regime()` |

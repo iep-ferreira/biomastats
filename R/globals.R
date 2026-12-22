@@ -8,6 +8,6 @@ utils::globalVariables(c(
   "Year", "Avg_frag_area", "Edge_length", "Edge_density", "Class_area", "Aggregation_Index",
   "Number_of_fragments", "area", "land_class",
   # time-series plots
-  "area_x", "area_y", "residual", "theoretical", "fitted", "observed", "lower", "upper",
+  "area_x", "area_y", "estimate", "label", "dark", "residual", "theoretical", "fitted", "observed", "lower", "upper",
   "transition", "prediction", "label", "conf_low", "conf_high", "estimate", "lag",
   "bound", "exceeds"))

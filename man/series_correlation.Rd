@@ -2,22 +2,24 @@
 % Please edit documentation in R/series_correlation.R
 \name{series_correlation}
 \alias{series_correlation}
-\title{Association between two land-cover series}
+\title{Association between land-cover series}
 \usage{
 series_correlation(
   object,
-  series_x,
-  series_y,
+  series_x = NULL,
+  series_y = NULL,
   transformation = c("level", "difference", "detrended"),
   method = c("pearson", "spearman", "kendall"),
   language = c("pt", "en"),
-  build_plot = TRUE
+  build_plot = TRUE,
+  p_adjust = c("BH", "BY", "holm", "bonferroni", "none")
 )
 }
 \arguments{
 \item{object}{A prepared \code{biomastats_time_series} object or native input.}
 
-\item{series_x, series_y}{Two distinct class codes.}
+\item{series_x, series_y}{Class codes: one each for a single pair, or several
+(or \code{NULL}) for a family of pairs. See Details.}
 
 \item{transformation}{Association between observed \code{"level"}s, annual
 \code{"difference"}s, or \code{"detrended"} residuals of separate linear trends.}
@@ -27,6 +29,10 @@ series_correlation(
 \item{language}{Plot labels, \code{"pt"} or \code{"en"}.}
 
 \item{build_plot}{Return editable ggplots.}
+
+\item{p_adjust}{Adjustment for multiple testing, applied to several pairs:
+\code{"BH"} (default), \code{"BY"}, \code{"holm"}, \code{"bonferroni"} or \code{"none"}. See
+\code{\link[stats:p.adjust]{stats::p.adjust()}}.}
 }
 \value{
 A \code{biomastats_series_correlation} object with \code{data} (year and both
@@ -35,9 +41,46 @@ coefficient, \code{p_value}, and for Pearson \code{n_effective} and \code{p_seri
 dictionary, metadata and \code{plots} (\code{series}, \code{association}). \code{p_value}
 assumes independent years; \code{p_serial} uses the approximate AR(1) effective
 sample size n(1 - r_x r_y)/(1 + r_x r_y), capped at n.
+
+With several pairs, \code{data} and \code{paired} have one column per class
+(\verb{area_<code>}), \code{association} has one row per pair and the extra column
+\code{p_adjusted}, and \code{plots} has the coefficient \code{matrix}. \code{multiplicity}
+records the \code{method}, the adjusted column (\code{p_column}: \code{p_serial} for
+Pearson, \code{p_value} otherwise), the number of \code{pairs} and the number of
+valid tests (\code{n_tests}). Pairs with a constant series have no test (\code{NA})
+and do not count.
 }
 \description{
-Compares two freely chosen classes: plots both series and measures their
-association with significance. Detailed analyses can start from the
-returned \code{data} table.
+Measures the association between two chosen classes, or between all pairs of
+a set of classes, with significance. With several pairs, the p-values are
+adjusted for multiple testing. Detailed analyses can start from the returned
+\code{data} table.
+}
+\details{
+With one code in \code{series_x} and one in \code{series_y}, a single pair is tested
+and nothing is adjusted. Several pairs are tested, as one family, when:
+\itemize{
+\item both are \code{NULL}: all pairs of the classes in \code{object};
+\item \code{series_x} has two or more codes and \code{series_y} is \code{NULL}: all pairs among
+them;
+\item either has several codes: each \code{series_x} against each \code{series_y}, without
+repeated pairs.
+}
+
+The adjustment only covers the pairs tested in the same call, so choose the
+family before looking at the results. \code{"BH"} controls the false discovery
+rate for independent or positively dependent tests; \code{"BY"} controls it under
+any dependence and is more conservative, which suits pairs that share
+classes; \code{"holm"} and \code{"bonferroni"} control the probability of any false
+positive. No adjustment removes the negative association induced by class
+areas that sum to a constant.
+}
+\examples{
+areas <- data.frame(year = rep(1985:2004, 3), code = rep(c(3, 15, 39), each = 20),
+                    area = c(50 + sin(1:20), 80 - 1:20 + cos(1:20), 20 + 1:20))
+series <- land_time_series(areas, build_plot = FALSE)
+series_correlation(series, 39, 15, build_plot = FALSE)$association
+all_pairs <- series_correlation(series, transformation = "difference",
+                                p_adjust = "BY", build_plot = FALSE)
+all_pairs$association
 }

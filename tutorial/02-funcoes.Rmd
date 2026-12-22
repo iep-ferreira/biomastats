@@ -49,7 +49,7 @@ Para a documentação completa, use `?nome_da_função` no R.
 |:--|:--|:--|
 | `class_diversity()` | Riqueza, Shannon, Pielou, Simpson, números de Hill e dominância por ano | `get_area()` |
 | `land_time_series()` | Separa as séries anuais das classes escolhidas | `get_area()$time_series` |
-| `series_correlation()` | Associação entre duas séries, com correção para autocorrelação | `land_time_series()` |
+| `series_correlation()` | Associação entre séries, com correção para autocorrelação e testes múltiplos | `land_time_series()` |
 | `series_fit_regime()` | Regimes contínuos com uma ou mais transições e intervalos bootstrap | `land_time_series()` |
 | `series_diagnostics()` | Resíduos, autocorrelação e qualidade do ajuste | `series_fit_regime()` |
 | `series_forecast()` | Projeção do regime ajustado, com intervalo | `series_fit_regime()` |

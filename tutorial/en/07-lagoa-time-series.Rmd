@@ -33,6 +33,21 @@ r = `r num(assoc$estimate, 2)` (p = `r num(assoc$p_value, 2)`; corrected p =
 other is clear in the levels, over several years, but their year-to-year
 changes do not move together.
 
+When many classes are compared, some pairs look associated by chance. Without
+chosen classes, the function tests all pairs and adjusts the p-values for
+multiple testing, by default with the Benjamini-Hochberg false discovery rate
+(`p_adjust = "BH"`):
+
+```{r correlation-pairs, fig.height=5}
+pairs <- series_correlation(series, transformation = "difference", language = "en")
+pairs$association[c("series_x", "series_y", "estimate", "p_serial", "p_adjusted")]
+pairs$plots$matrix
+```
+
+The adjustment only considers the pairs in the same call. Nor does it correct an
+effect specific to these data: because the total area is constant, one class can
+only gain what another loses, which favours negative correlations.
+
 ## Regimes and change points {-}
 
 `series_fit_regime()` fits a continuous curve with transitions between regimes.

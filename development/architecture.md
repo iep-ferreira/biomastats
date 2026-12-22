@@ -377,8 +377,10 @@ AR(1).
 seleção de modelo, correlação ou projeção deve ser executada implicitamente nessa
 etapa. A API analítica é composta por objetos serializáveis e interoperáveis:
 
-- `series_correlation()` recebe exatamente duas classes escolhidas, plota as duas
-  séries e retorna uma medida de associação com significância.
+- `series_correlation()` recebe duas classes escolhidas, plota as duas séries e
+  retorna uma medida de associação com significância. Com várias classes (ou
+  nenhuma indicada), testa todos os pares pedidos como uma única família e
+  acrescenta o p-valor ajustado para testes múltiplos (`p_adjust`).
 - `series_fit_regime()` recebe uma classe e um modelo explícito. `segmented`,
   `bent_cable`, `prob_bent_uniform` e `prob_bent_logistic` mantêm continuidade;
   os dois últimos são bent-cables probabilísticos com limiar aleatório.
@@ -476,7 +478,9 @@ forma restrita aos arquivos alterados, evitando reformatar outras paginas.
 - **Associação enxuta.** `series_correlation()` apenas representa as duas séries
   e uma medida de associação com significância (Pearson, Spearman ou Kendall
   sobre níveis, diferenças ou resíduos sem tendência; `p_serial` AR(1) para
-  Pearson). Análises adicionais ficam a cargo do usuário, a partir de `data`.
+  Pearson). O ajuste para testes múltiplos só existe para vários pares na mesma
+  chamada, porque depende do número de testes; o contrato de um único par não
+  muda. Análises adicionais ficam a cargo do usuário, a partir de `data`.
 - **Somente R.** Edições, testes, documentação e renderização usam R e
   ferramentas do pacote; não introduzir scripts em outras linguagens.
 
