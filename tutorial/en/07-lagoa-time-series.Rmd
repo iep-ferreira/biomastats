@@ -29,9 +29,11 @@ assoc <- correlation$association
 
 On annual differences, the correlation between soybean and pasture is
 r = `r num(assoc$estimate, 2)` (p = `r num(assoc$p_value, 2)`; corrected p =
-`r num(assoc$p_serial, 2)`). In other words, the replacement of one class by the
-other is clear in the levels, over several years, but their year-to-year
-changes do not move together.
+`r num(assoc$p_serial, 2)`). In other words, in this 12.5 km² hexagon the
+replacement of one class by the other shows in the levels, over several years,
+but there is no evidence of a linear association between their year-to-year
+changes. The result holds for this area: in another study area, such as the farm
+alone, the association may differ.
 
 When many classes are compared, some pairs look associated by chance. Without
 chosen classes, the function tests all pairs and adjusts the p-values for
