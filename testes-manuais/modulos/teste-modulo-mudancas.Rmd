@@ -137,6 +137,22 @@ knitr::kable(tres$class_metrics[, c("start_year", "end_year", "code", "classe",
   "swap_ha", "net_ha_per_year")], digits = 3)
 ```
 
+# Intensidade das mudanças
+
+`land_intensity()` compara as taxas anuais observadas com uma referência uniforme
+nos níveis de intervalo, categoria e transição
+([Aldwaik e Pontius, 2012](https://doi.org/10.1016/j.landurbplan.2012.02.010)).
+Os desvios em hectares devem somar zero em cada conjunto comparado.
+
+```{r intensidade, fig.height=6.5}
+intensidade <- land_intensity(mapas, years = c(1985, 2000, 2021))
+knitr::kable(intensidade$interval_level, digits = 3)
+knitr::kable(aggregate(deviation_ha ~ start_year + process, intensidade$category_level,
+                       function(x) round(sum(x), 6)))
+for (grafico in intensidade$plots) print(grafico)
+land_intensity(mapas)$plots$interval
+```
+
 # Cobertura e comparabilidade
 
 Somente células válidas nos três momentos entram na análise tripartite.

@@ -29,7 +29,7 @@ internet, em 25 a 50 s:
 |:--|:--|
 | `teste-modulo-poligonos.Rmd` | `biomastats_metrics()` → `reclass_to_polygons()`: polígonos de floresta, visualização e objetos reutilizáveis |
 | `teste-modulo-adjacencias.Rmd` | `land_to_graph()`: matriz de adjacências, grafo interativo, métricas exploratórias e fronteiras |
-| `teste-modulo-mudancas.Rmd` | `land_change()`: transições entre dois e três momentos, métricas e saldos por classe |
+| `teste-modulo-mudancas.Rmd` | `land_change()` e `land_intensity()`: transições entre dois e três momentos, métricas, saldos por classe e intensidade |
 | `teste-modulo-conectividade.Rmd` | `land_connectivity()` e `patch_imp_fast()`: cenários de distância, componentes, índices e priorização, comparados ao `lconnect` |
 | `teste-modulo-series-temporais.Rmd` | `land_time_series()`, `series_correlation()`, `series_fit_regime()`, `series_diagnostics()` e `series_forecast()` |
 | `teste-modulo-diversidade.Rmd` | `class_diversity()`: índices ao longo do tempo, números de Hill e decomposição da entropia por classe |

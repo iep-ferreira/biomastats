@@ -9,7 +9,7 @@ seguinte, as análises se encadeiam naturalmente:
 ```
 área de estudo ─► load_rasters() ─► mapas ─┬─► get_area() ─┬─► class_diversity()
                                             │               └─► land_time_series() ─► series_*()
-                                            ├─► land_change() · land_to_graph() · fragment_metrics()
+                                            ├─► land_change() · land_intensity() · land_to_graph() · fragment_metrics()
                                             ├─► biomastats_metrics() ─► reclass_to_polygons() ─► land_connectivity()
                                             └─► connectivity_context()  (contexto ampliado)
 ```
@@ -59,6 +59,7 @@ Para a documentação completa, use `?nome_da_função` no R.
 | Função | O que faz | Recebe |
 |:--|:--|:--|
 | `land_change()` | Transições entre duas ou três datas: ganhos, perdas, saldos e diagrama | mapas |
+| `land_intensity()` | Intensidade anual das mudanças frente a uma referência uniforme, por intervalo, classe e conversão | mapas |
 | `land_to_graph()` | Adjacências entre classes, fronteiras e rede da paisagem | mapas |
 | `biomastats_metrics()` | Área, bordas, fragmentos e agregação por ano para as classes escolhidas | mapas |
 | `lulc_metrics()` | As mesmas métricas para um único mapa | um raster anual |

@@ -301,6 +301,34 @@ com build/instalacao temporaria e gerou HTML, RDS, PNG, CSV e GraphML pelos
 metodos padrao dos objetos. A rede registra partition por ano; com dois anos,
 inclui tambem o atributo type usado pelas rotinas bipartites do igraph.
 
+### Intensidade das mudancas: land_intensity
+
+`land_intensity(data, years)` implementa a analise de intensidade de Aldwaik e
+Pontius (2012) em tres niveis (intervalo, categoria e transicao) para dois ou
+mais anos. Compartilha com `land_change()` a validacao, a mascara comum e as
+areas (`.land_change_cells()`) e as matrizes (`.land_change_interval()`); as
+equacoes ficam em `.intensity_levels()`, que recebe so matrizes e anos e pode ser
+conferida contra tabelas publicadas, sem rasters.
+
+Nomes de colunas e codigos nao mudam com `language`; as colunas `*_label` sao a
+leitura no idioma escolhido, e os graficos usam os mesmos termos
+(`.intensity_terms()`). Numeros dos graficos seguem o separador do idioma.
+
+As tabelas sao longas: `process` distingue ganho e perda, e `behaviour` da o lado
+da referencia (fast/slow, active/dormant, targeted/avoided). A igualdade usa
+tolerancia relativa de 1e-6, por causa do ruido das areas geodesicas. Conversoes
+possiveis com area zero entram como evitadas; sem ganho (ou perda) a distribuir,
+`behaviour` e NA. Os desvios em hectares somam zero em cada conjunto comparado.
+
+Validacao: o CSV `tests/testthat/fixtures/openland-reference.csv` traz 192 valores
+calculados com o OpenLand 1.0.5 (`development/gerar_referencia_openland.R`) sobre
+os mapas de exemplo; a diferenca maxima foi de 1e-15. Com os dados SL_2002_2014 do
+OpenLand (4 intervalos, 11 classes, 228 linhas), foi de 7e-15. O OpenLand nao e
+dependencia do pacote e nenhum codigo dele foi incorporado. Duas diferencas de
+contrato: ele usa a area nominal do pixel e omite o que nao ocorreu; e sua legenda
+automatica ignora classes presentes so na ultima data, cujas transicoes saem das
+somas, razao pela qual o script informa a legenda completa.
+
 ### Demais etapas
 
 O projeto e um pacote R: `R/` implementa as funcoes, `NAMESPACE` publica a
