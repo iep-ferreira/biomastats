@@ -10,6 +10,12 @@
   registra o método e o número de testes. Novo gráfico `plots$matrix`.
 * A comparação de um único par não muda: mesmos argumentos, resultados e
   gráficos.
+* Correção: `load_local_rasters()` e `load_rasters(method = "http")` mascaram
+  pelo centro das células, como documentado e como nas vias de ladrilhos e
+  biblioteca. Antes incluíam células apenas tocadas pelo limite da área, o que
+  aumentava as áreas e podia mudar as métricas na borda (cerca de 4% a mais de
+  células na fazenda Lagoa do Sino). Objetos gerados por essas vias na 2.1.0
+  devem ser recalculados.
 
 # biomastats 2.1.0
 
