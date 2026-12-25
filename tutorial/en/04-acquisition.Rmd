@@ -38,9 +38,10 @@ area <- make_polygon(lat = -23.605, lon = -48.529, size = 4.4,
 ```
 
 ::: {.atencao}
-`make_polygon()` writes the result as `polygon.shp` in the `shp` folder of the
-installed package, replacing the previous file. To keep an area, save the
-returned object (`area$polygon`) with `sf::st_write()` in a folder of your own.
+`make_polygon()` keeps the last polygon in the temporary folder of the R session,
+and `load_rasters()` and `load_lulc()` use it when no area is given. It is removed
+when R closes. To keep an area, or to use it in parallel processing, save the
+returned object with `sf::st_write(area$polygon, "area.gpkg")` and give its path.
 :::
 
 MapBiomas splits Brazil into tiles, and `compare_shapefiles()` tells you which

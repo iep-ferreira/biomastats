@@ -1,6 +1,40 @@
 # biomastats (desenvolvimento)
 
 * Início do ciclo após a 2.1.0 (versão 2.1.0.9000).
+* Nova função `land_intensity()`: análise de intensidade das mudanças (Aldwaik e
+  Pontius 2012) nos níveis de intervalo, categoria e transição, para dois ou mais
+  anos, com intervalos de durações diferentes e teste de estacionariedade. Seis
+  gráficos: linha do tempo, estacionariedade, intensidades espelhadas, mosaico de
+  tamanho e intensidade, matriz de todas as conversões e classe em destaque
+  (observado e uniforme). A coluna `tolerated_error_percent` traz a menor
+  porcentagem de erro de classificação que anularia cada padrão (Aldwaik e Pontius
+  2013), medida da força da evidência. Tabelas e gráficos em português ou inglês,
+  com nomes de colunas e códigos fixos. Resultados iguais aos do OpenLand (Exavier
+  e Zeilhofer 2020) em 420 valores, com diferença máxima de 1e-14.
+* `series_correlation()` testa vários pares na mesma chamada e ajusta os
+  p-valores para testes múltiplos. Sem `series_x` e `series_y`, compara todos os
+  pares de classes; também aceita um conjunto de classes ou uma classe contra
+  várias. `p_adjust` aceita `"holm"` (padrão) e `"BY"` (Benjamini-Yekutieli), válidos
+  sob qualquer dependência; Benjamini-Hochberg não é aceito, pois os pares
+  compartilham classes e as áreas têm soma constante. O ajuste usa `p_serial` em Pearson e
+  `p_value` em Spearman e Kendall; a tabela ganha `p_adjusted`, e `multiplicity`
+  registra o método e o número de testes. Novo gráfico `plots$matrix`.
+* A comparação de um único par não muda: mesmos argumentos, resultados e
+  gráficos.
+* Correção: `load_local_rasters()` e `load_rasters(method = "http")` mascaram
+  pelo centro das células, como documentado e como nas vias de ladrilhos e
+  biblioteca. Antes incluíam células apenas tocadas pelo limite da área, o que
+  aumentava as áreas e podia mudar as métricas na borda (cerca de 4% a mais de
+  células na fazenda Lagoa do Sino). Objetos gerados por essas vias na 2.1.0
+  devem ser recalculados.
+* **Mudança de comportamento.** `make_polygon()` grava `polygon.shp` na pasta
+  temporária da sessão do R, e não mais na pasta do pacote instalado. A chamada
+  automática continua: sem área informada, `load_rasters()` e `load_lulc()` usam o
+  último polígono criado na sessão. A função deixa de exigir permissão de escrita
+  na biblioteca, e sessões simultâneas não leem mais a área umas das outras. Sem
+  um polígono na sessão, essas funções param com erro, em vez de usar o polígono
+  de exemplo. Para reutilizar a área em outra sessão ou em processos paralelos,
+  salve-a com `sf::st_write()` e informe o caminho.
 
 # biomastats 2.1.0
 

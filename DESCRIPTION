@@ -27,6 +27,7 @@ Suggests:
     future.apply,
     gganimate,
     osmextract,
+    parallel,
     arrow,
     patchwork,
     ggiraph,

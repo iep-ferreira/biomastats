@@ -29,9 +29,26 @@ assoc <- correlation$association
 
 On annual differences, the correlation between soybean and pasture is
 r = `r num(assoc$estimate, 2)` (p = `r num(assoc$p_value, 2)`; corrected p =
-`r num(assoc$p_serial, 2)`). In other words, the replacement of one class by the
-other is clear in the levels, over several years, but their year-to-year
-changes do not move together.
+`r num(assoc$p_serial, 2)`). In other words, in this 12.5 km² hexagon the
+replacement of one class by the other shows in the levels, over several years,
+but there is no evidence of a linear association between their year-to-year
+changes. The result holds for this area: in another study area, such as the farm
+alone, the association may differ.
+
+When many classes are compared, some pairs look associated by chance. Without
+chosen classes, the function tests all pairs and adjusts the p-values for
+multiple testing with the Holm method (`p_adjust = "holm"`), which does not
+require independent tests:
+
+```{r correlation-pairs, fig.height=5}
+pairs <- series_correlation(series, transformation = "difference", language = "en")
+pairs$association[c("series_x", "series_y", "estimate", "p_serial", "p_adjusted")]
+pairs$plots$matrix
+```
+
+The adjustment only considers the pairs in the same call. Nor does it correct an
+effect specific to these data: because the total area is constant, one class can
+only gain what another loses, which favours negative correlations.
 
 ## Regimes and change points {-}
 

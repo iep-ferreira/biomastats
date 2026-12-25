@@ -18,7 +18,7 @@ test_that("NAMESPACE exports exactly the public functions", {
     # landscape and fragment metrics
     "lulc_metrics", "biomastats_metrics", "reclass_map", "fragment_metrics", "class_diversity",
     # change, adjacency, vectorization and connectivity
-    "land_change", "land_to_graph", "reclass_to_polygons", "land_connectivity", "patch_imp_fast",
+    "land_change", "land_intensity", "land_to_graph", "reclass_to_polygons", "land_connectivity", "patch_imp_fast",
     # resistance, least-cost distance, temporal connectivity and Makurhini
     "resistance_surface", "cost_distance", "connectivity_change", "as_makurhini",
     "connectivity_context",

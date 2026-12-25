@@ -57,6 +57,128 @@ tabela(data.frame(Trajectory = labels[tm$type], `Area (ha)` = tm$area_ha,
                   `Share (%)` = 100 * tm$share, check.names = FALSE), 1)
 ```
 
+## Intensity of change {-}
+
+A large class may lose many hectares simply because it is large, and a long
+interval accumulates more change than a short one. Intensity Analysis (Aldwaik
+and Pontius, 2012) separates size from intensity: it compares each observed annual
+rate with a **uniform reference**, the rate that would occur if change were spread
+in the same proportion over all the available area. `land_intensity()` makes this
+comparison at three levels:
+
+| Level | Question | Above the reference | Below the reference |
+|:--|:--|:--|:--|
+| Interval | When did the landscape change faster? | fast | slow |
+| Category | Which classes gained or lost more than their size would suggest? | active | dormant |
+| Transition | Which conversions were preferred? | targeted | avoided |
+
+```{r intensity}
+intensity <- land_intensity(maps, years = c(1985, 2004, 2024), language = "en")
+```
+
+```{r include=FALSE}
+il <- intensity$interval_level
+tl <- intensity$transition_level
+pair <- function(from, to, start) tl[tl$process == "gain" & tl$from == from & tl$to == to & tl$start_year == start, ]
+ps <- pair(15, 39, 1985); fs <- pair(3, 39, 1985); wf <- pair(11, 3, 1985)
+```
+
+The intervals differ in length, but the rates are annual and therefore
+comparable: the landscape changed by `r num(il$intensity[1], 1)`% per year between
+1985 and 2004 and by `r num(il$intensity[2], 1)`% per year between 2004 and 2024,
+against a reference of `r num(il$uniform[1], 1)`%. With `years = NULL`, the
+function uses every map and shows the pace year by year:
+
+```{r intensity-annual, fig.height=4.5}
+annual <- land_intensity(maps, language = "en")
+annual$plots$interval
+```
+
+In the mosaic, the width of each rectangle is the size of the class and the height
+is the intensity, so the area of the rectangle is the annual change in hectares.
+Classes that rise above the dashed line changed more than their size would
+suggest:
+
+```{r intensity-mosaic, fig.height=6.5}
+intensity$plots$mosaic
+```
+
+The heat map brings together every possible conversion. Between 1985 and 2004,
+soybean advanced over pasture at `r num(ps$ratio, 1)` times the uniform reference
+(a targeted conversion) and over forest at only `r num(fs$ratio, 1)` times
+(avoided), even though `r num(fs$area_ha, 0)` ha of forest were converted:
+
+```{r intensity-transitions, fig.height=6.5}
+intensity$plots$transition
+```
+
+The tables carry the codes, used for filtering, and columns ending in `label`, to be
+read in the language chosen in `language`. These are the largest targeted
+conversions of the first interval:
+
+```{r intensity-table}
+top <- subset(intensity$transition_level,
+              start_year == 1985 & process == "gain" & behaviour == "targeted")
+top <- top[order(-top$area_ha), c("from_label", "to_label", "area_ha", "ratio",
+                                 "tolerated_error_percent")]
+knitr::kable(head(top, 5), digits = 1, row.names = FALSE,
+             col.names = c("Origin", "Destination", "Area (ha)", "Ratio", "Tolerated error (%)"))
+```
+
+The **tolerated error** (`tolerated_error_percent`) measures the strength of the
+evidence: it is the smallest share of the class of origin that would have to be
+misclassified for the preference to disappear (Aldwaik and Pontius, 2013). To
+cancel the advance of soybean over pasture, `r num(ps$tolerated_error_percent, 0)`%
+of the pasture of 1985 would have to be another class. The conversion of wetland
+to forest, in contrast, although `r num(wf$ratio, 1)` times the reference, would be
+cancelled by an error of `r num(wf$tolerated_error_percent, 1)`% of the wetland.
+Above the reference, the error is one of commission (cells wrongly mapped as the
+class); below it, one of omission (cells of the class that the map left out).
+
+To look closely at one class, `gain_class` and `loss_class` choose the gains and
+losses in focus. The plot compares the observed area with the area each class
+would account for under the uniform reference:
+
+```{r intensity-forest, fig.height=6.5}
+land_intensity(maps, years = c(1985, 2004, 2024), language = "en",
+               gain_class = 3, loss_class = 3)$plots$focus
+```
+
+A pattern is **stationary** when it always stays on the same side of the
+reference. The dots on the right mark the classes that stayed on the same side in
+every year:
+
+```{r intensity-stationary, fig.height=5.5}
+annual$plots$stationarity
+```
+
+::: {.atencao}
+The uniform reference is a term of comparison, not a forecast or a statistical
+test: "targeted" describes a pattern, not a cause. The tolerated error is
+hypothetical and has no threshold: read it against the commission and omission
+errors of the class in question, not against the overall accuracy of the map.
+:::
+
+The same analysis exists in the [OpenLand](https://github.com/reginalexavier/OpenLand)
+package (Exavier and Zeilhofer, 2020), used to check the results of
+`land_intensity()`. OpenLand also offers Sankey and chord diagrams; `biomastats`
+starts from the same maps object as the other analyses, measures areas cell by
+cell and evaluates all conversions at once.
+
+**References**
+
+- Aldwaik, S. Z.; Pontius, R. G. (2012). Intensity analysis to unify measurements
+  of size and stationarity of land changes by interval, category, and transition.
+  *Landscape and Urban Planning*, 106, 103–114.
+  [doi:10.1016/j.landurbplan.2012.02.010](https://doi.org/10.1016/j.landurbplan.2012.02.010)
+- Aldwaik, S. Z.; Pontius, R. G. (2013). Map errors that could account for
+  deviations from a uniform intensity of land change. *International Journal of
+  Geographical Information Science*, 27, 1717–1739.
+  [doi:10.1080/13658816.2013.787618](https://doi.org/10.1080/13658816.2013.787618)
+- Exavier, R.; Zeilhofer, P. (2020). OpenLand: Software for Quantitative Analysis
+  and Visualization of Land Use and Cover Change. *The R Journal*, 12(2), 359–371.
+  [doi:10.32614/RJ-2021-021](https://doi.org/10.32614/RJ-2021-021)
+
 ## Adjacency between classes {-}
 
 `land_to_graph()` looks at neighbourhoods: it counts the contacts between pixels

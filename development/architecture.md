@@ -301,6 +301,41 @@ com build/instalacao temporaria e gerou HTML, RDS, PNG, CSV e GraphML pelos
 metodos padrao dos objetos. A rede registra partition por ano; com dois anos,
 inclui tambem o atributo type usado pelas rotinas bipartites do igraph.
 
+### Intensidade das mudancas: land_intensity
+
+`land_intensity(data, years)` implementa a analise de intensidade de Aldwaik e
+Pontius (2012) em tres niveis (intervalo, categoria e transicao) para dois ou
+mais anos. Compartilha com `land_change()` a validacao, a mascara comum e as
+areas (`.land_change_cells()`) e as matrizes (`.land_change_interval()`); as
+equacoes ficam em `.intensity_levels()`, que recebe so matrizes e anos e pode ser
+conferida contra tabelas publicadas, sem rasters.
+
+Nomes de colunas e codigos nao mudam com `language`; as colunas `*_label` sao a
+leitura no idioma escolhido, e os graficos usam os mesmos termos
+(`.intensity_terms()`). Numeros dos graficos seguem o separador do idioma.
+
+As tabelas sao longas: `process` distingue ganho e perda, e `behaviour` da o lado
+da referencia (fast/slow, active/dormant, targeted/avoided). A igualdade usa
+tolerancia relativa de 1e-6, por causa do ruido das areas geodesicas. Conversoes
+possiveis com area zero entram como evitadas; sem ganho (ou perda) a distribuir,
+`behaviour` e NA. Os desvios em hectares somam zero em cada conjunto comparado.
+
+`tolerated_error_percent` e o erro minimo hipotetico de Aldwaik e Pontius (2013),
+em % da area mapeada da classe (inclusao, acima da referencia) ou da area corrigida
+(omissao, abaixo dela); no intervalo, em % da area total. Difere da "error
+intensity" do artigo, relativa a area convertida: aqui a base e a dos erros de
+inclusao e omissao publicados por classe. Os testes reproduzem seis valores do
+artigo a partir da tabela de contingencia publicada em 2012.
+
+Validacao: o CSV `tests/testthat/fixtures/openland-reference.csv` traz 192 valores
+calculados com o OpenLand 1.0.5 (`development/gerar_referencia_openland.R`) sobre
+os mapas de exemplo; a diferenca maxima foi de 1e-15. Com os dados SL_2002_2014 do
+OpenLand (4 intervalos, 11 classes, 228 linhas), foi de 7e-15. O OpenLand nao e
+dependencia do pacote e nenhum codigo dele foi incorporado. Duas diferencas de
+contrato: ele usa a area nominal do pixel e omite o que nao ocorreu; e sua legenda
+automatica ignora classes presentes so na ultima data, cujas transicoes saem das
+somas, razao pela qual o script informa a legenda completa.
+
 ### Demais etapas
 
 O projeto e um pacote R: `R/` implementa as funcoes, `NAMESPACE` publica a
@@ -377,8 +412,11 @@ AR(1).
 seleção de modelo, correlação ou projeção deve ser executada implicitamente nessa
 etapa. A API analítica é composta por objetos serializáveis e interoperáveis:
 
-- `series_correlation()` recebe exatamente duas classes escolhidas, plota as duas
-  séries e retorna uma medida de associação com significância.
+- `series_correlation()` recebe duas classes escolhidas, plota as duas séries e
+  retorna uma medida de associação com significância. Com várias classes (ou
+  nenhuma indicada), testa todos os pares pedidos como uma única família e
+  acrescenta o p-valor ajustado para testes múltiplos (`p_adjust`: Holm ou
+  Benjamini-Yekutieli, válidos sob dependência).
 - `series_fit_regime()` recebe uma classe e um modelo explícito. `segmented`,
   `bent_cable`, `prob_bent_uniform` e `prob_bent_logistic` mantêm continuidade;
   os dois últimos são bent-cables probabilísticos com limiar aleatório.
@@ -425,7 +463,7 @@ anuais, candidatos, modelos completos, coeficientes/covariancia condicional,
 transicoes, residuos/inovacoes, diagnosticos, correlacoes e projecoes. A faixa
 q20-q80 e a regiao transiente do limiar uniforme (tau +/- 0.6*gamma), nao um
 intervalo de confianca do centro. Pearson/Spearman incluem niveis, diferencas e
-residuos; p-valores e ajuste BH sao exploratorios diante da autocorrelacao,
+residuos; p-valores e ajuste (Holm ou BY) sao exploratorios diante da autocorrelacao,
 selecao e natureza composicional das areas. Diferencas de area nao substituem
 as matrizes de transicao espacial de land_change.
 
@@ -476,7 +514,9 @@ forma restrita aos arquivos alterados, evitando reformatar outras paginas.
 - **Associação enxuta.** `series_correlation()` apenas representa as duas séries
   e uma medida de associação com significância (Pearson, Spearman ou Kendall
   sobre níveis, diferenças ou resíduos sem tendência; `p_serial` AR(1) para
-  Pearson). Análises adicionais ficam a cargo do usuário, a partir de `data`.
+  Pearson). O ajuste para testes múltiplos só existe para vários pares na mesma
+  chamada, porque depende do número de testes; o contrato de um único par não
+  muda. Análises adicionais ficam a cargo do usuário, a partir de `data`.
 - **Somente R.** Edições, testes, documentação e renderização usam R e
   ferramentas do pacote; não introduzir scripts em outras linguagens.
 

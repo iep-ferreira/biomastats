@@ -24,7 +24,8 @@ load_rasters(
 \arguments{
 \item{shape_path}{The study area: an \code{sf}/\code{sfc} polygon or a vector file
 (GeoPackage, shapefile or GeoJSON), with or without extension; with the same
-name, \code{.gpkg} is preferred to \code{.shp}. A shapefile needs its \code{.prj}.}
+name, \code{.gpkg} is preferred to \code{.shp}. A shapefile needs its \code{.prj}. \code{NULL}
+uses the last polygon drawn by \code{\link[=make_polygon]{make_polygon()}} in the current R session.}
 
 \item{start}{A numeric value indicating the start year for raster data.}
 
