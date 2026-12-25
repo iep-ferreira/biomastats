@@ -26,6 +26,14 @@
   aumentava as áreas e podia mudar as métricas na borda (cerca de 4% a mais de
   células na fazenda Lagoa do Sino). Objetos gerados por essas vias na 2.1.0
   devem ser recalculados.
+* **Mudança de comportamento.** `make_polygon()` grava `polygon.shp` na pasta
+  temporária da sessão do R, e não mais na pasta do pacote instalado. A chamada
+  automática continua: sem área informada, `load_rasters()` e `load_lulc()` usam o
+  último polígono criado na sessão. A função deixa de exigir permissão de escrita
+  na biblioteca, e sessões simultâneas não leem mais a área umas das outras. Sem
+  um polígono na sessão, essas funções param com erro, em vez de usar o polígono
+  de exemplo. Para reutilizar a área em outra sessão ou em processos paralelos,
+  salve-a com `sf::st_write()` e informe o caminho.
 
 # biomastats 2.1.0
 

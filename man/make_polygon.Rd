@@ -32,6 +32,14 @@ The vertices are placed on the WGS84 ellipsoid by
 \code{\link[=circle_coords]{circle_coords()}}, \code{\link[=square_coords]{square_coords()}} and \code{\link[=hexagon_coords]{hexagon_coords()}}, so the
 polygon has the same size and proportions on the ground at any latitude.
 It is returned and written in WGS84 (EPSG:4326).
+
+The polygon is also written as \code{polygon.shp} in the temporary folder of the
+R session, where \code{\link[=load_rasters]{load_rasters()}} and \code{\link[=load_lulc]{load_lulc()}} find it when no study
+area is given. A new call replaces it, sessions running at the same time do
+not share it, and it is removed when the session ends. To reuse a study
+area later or in parallel workers, save it with
+\code{sf::st_write(area$polygon, "area.gpkg")} and pass its path, or pass
+\code{area$polygon} itself.
 }
 \examples{
 \dontrun{
