@@ -57,11 +57,24 @@
 #'   uniforme atribuiria a linha e `deviation_ha` e a diferenca entre a area
 #'   observada e essa; os desvios somam zero em cada conjunto comparado.
 #'
+#'   Nas tres tabelas, `tolerated_error_percent` e a menor porcentagem de area mal
+#'   classificada que bastaria para anular o desvio (Aldwaik e Pontius 2013):
+#'   quanto maior, mais forte a evidencia. Com u a referencia, o erro minimo e
+#'   \eqn{E = |desvio| / (1 - u d / 100)}. Acima da referencia, trata-se de
+#'   inclusao indevida, em % da area mapeada da classe; abaixo dela, de omissao, em
+#'   % da area que a classe teria com o erro corrigido. A classe e a da base da
+#'   intensidade: na categoria, a que ganha (mapa final) ou a que perde (mapa
+#'   inicial); na transicao dado o ganho, a de origem (mapa inicial); dada a perda,
+#'   a de destino (mapa final). No intervalo, e a mudanca indevida ou omitida, em %
+#'   da area total; se maior que a area sem mudanca, nenhuma omissao o explicaria.
+#'
 #'   A referencia uniforme e um termo de comparacao, nao uma previsao nem um
 #'   teste estatistico: "targeted" descreve um padrao observado, nao uma causa.
-#'   Os desvios tambem podem refletir erros de classificacao dos mapas (Aldwaik
-#'   e Pontius 2013), que a funcao nao estima. A intensidade de ganho e limitada
-#'   a 100/d % por ano, valor de toda classe ausente no inicio do intervalo.
+#'   O erro tolerado e hipotetico: a funcao nao estima o erro real dos mapas nem
+#'   adota um limiar. Interprete-o com os erros de inclusao e de omissao da classe
+#'   em questao, e nao com a acuracia global do mapa, e considere o numero de
+#'   celulas envolvido. A intensidade de ganho e limitada a 100/d % por ano, valor
+#'   de toda classe ausente no inicio do intervalo.
 #'
 #'   Conversoes possiveis que nao ocorreram entram com area zero e sao evitadas.
 #'   Uma conversao so e avaliada quando a classe que ganha (ou perde) teve ganho
@@ -190,10 +203,18 @@ land_intensity <- function(data, years = NULL, gain_class = NULL, loss_class = N
     ifelse(is.na(x$ratio), NA_character_,
       ifelse(abs(x$ratio - 1) <= 1e-6, at, ifelse(x$ratio > 1, above, below)))
   }
+  # Smallest error that would bring the line to the reference (Aldwaik and Pontius
+  # 2013): commission, in % of the mapped class, or omission, in % of the true one.
+  tolerated <- function(x) {
+    error <- abs(x$deviation_ha) / (1 - x$uniform * (x$end_year - x$start_year) / 100)
+    percent <- 100 * error / (x$base_ha + ifelse(x$deviation_ha < 0, error, 0))
+    ifelse(is.na(x$behaviour), NA_real_, ifelse(x$behaviour == "uniform", 0, percent))
+  }
   interval <- data.frame(start_year = start, end_year = end, duration_years = d, total_ha = total,
     change_ha = change, change_percent = 100 * change / total, annual_change_ha = change / d,
     intensity = s, uniform = u, ratio = if (u > 0) s / u else NA_real_)
   interval$behaviour <- if (length(d) > 1L) side(interval, "fast", "slow") else NA_character_
+  interval$tolerated_error_percent <- ifelse(is.na(interval$behaviour), NA_real_, abs(s - u) * d)
   category <- lapply(seq_along(matrices), function(t) {
     m <- matrices[[t]]
     initial <- rowSums(m); final <- colSums(m)
@@ -220,6 +241,8 @@ land_intensity <- function(data, years = NULL, gain_class = NULL, loss_class = N
   transition <- do.call(rbind, transition)
   category$behaviour <- side(category, "active", "dormant")
   transition$behaviour <- side(transition, "targeted", "avoided")
+  category$tolerated_error_percent <- tolerated(category)
+  transition$tolerated_error_percent <- tolerated(transition)
   rownames(interval) <- rownames(category) <- rownames(transition) <- NULL
   list(interval = interval, category = category, transition = transition)
 }

@@ -80,7 +80,7 @@ intensidade <- land_intensity(mapas, years = c(1985, 2004, 2024))
 il <- intensidade$interval_level
 tl <- intensidade$transition_level
 par <- function(de, para, inicio) tl[tl$process == "gain" & tl$from == de & tl$to == para & tl$start_year == inicio, ]
-ps <- par(15, 39, 1985); fs <- par(3, 39, 1985)
+ps <- par(15, 39, 1985); fs <- par(3, 39, 1985); wf <- par(11, 3, 1985)
 ```
 
 Os intervalos têm durações diferentes, mas as taxas são anuais e, portanto,
@@ -119,11 +119,22 @@ conversões preferenciais do primeiro intervalo:
 ```{r intensidade-tabela}
 pref <- subset(intensidade$transition_level,
                start_year == 1985 & process == "gain" & behaviour == "targeted")
-pref <- pref[order(-pref$area_ha), c("from_label", "to_label", "area_ha", "ratio", "behaviour_label")]
+pref <- pref[order(-pref$area_ha), c("from_label", "to_label", "area_ha", "ratio",
+                                    "tolerated_error_percent")]
 knitr::kable(head(pref, 5), digits = 1, row.names = FALSE,
              format.args = list(decimal.mark = ","),
-             col.names = c("Origem", "Destino", "Área (ha)", "Razão", "Padrão"))
+             col.names = c("Origem", "Destino", "Área (ha)", "Razão", "Erro tolerado (%)"))
 ```
+
+O **erro tolerado** (`tolerated_error_percent`) mede a força da evidência: é a menor
+parcela da classe de origem que precisaria estar mal classificada para a
+preferência desaparecer (Aldwaik e Pontius, 2013). Para anular o avanço da soja
+sobre a pastagem, `r num(ps$tolerated_error_percent, 0)`% da pastagem de 1985
+teria de ser outra classe. Já a conversão de área úmida em floresta, embora
+`r num(wf$ratio, 1)` vezes a referência, seria anulada por um erro de
+`r num(wf$tolerated_error_percent, 1)`% da área úmida. Acima da referência, o erro é
+de inclusão (células mapeadas a mais na classe); abaixo dela, de omissão (células
+da classe que o mapa deixou de fora).
 
 Para examinar uma classe de perto, `gain_class` e `loss_class` escolhem os ganhos
 e as perdas em destaque. O gráfico compara a área observada com a que caberia a
@@ -143,9 +154,9 @@ anual$plots$stationarity
 
 ::: {.atencao}
 A referência uniforme é um termo de comparação, não uma previsão nem um teste
-estatístico: "preferencial" descreve um padrão, não uma causa. Desvios pequenos,
-em classes de poucos hectares, podem vir de erros de classificação dos mapas
-(Aldwaik e Pontius, 2013).
+estatístico: "preferencial" descreve um padrão, não uma causa. O erro tolerado é
+hipotético e não tem limiar: interprete-o com os erros de inclusão e de omissão da
+classe em questão, e não com a acurácia global do mapa.
 :::
 
 A mesma análise existe no pacote [OpenLand](https://github.com/reginalexavier/OpenLand)

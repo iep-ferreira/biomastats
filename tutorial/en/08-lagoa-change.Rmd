@@ -80,7 +80,7 @@ intensity <- land_intensity(maps, years = c(1985, 2004, 2024), language = "en")
 il <- intensity$interval_level
 tl <- intensity$transition_level
 pair <- function(from, to, start) tl[tl$process == "gain" & tl$from == from & tl$to == to & tl$start_year == start, ]
-ps <- pair(15, 39, 1985); fs <- pair(3, 39, 1985)
+ps <- pair(15, 39, 1985); fs <- pair(3, 39, 1985); wf <- pair(11, 3, 1985)
 ```
 
 The intervals differ in length, but the rates are annual and therefore
@@ -119,10 +119,21 @@ conversions of the first interval:
 ```{r intensity-table}
 top <- subset(intensity$transition_level,
               start_year == 1985 & process == "gain" & behaviour == "targeted")
-top <- top[order(-top$area_ha), c("from_label", "to_label", "area_ha", "ratio", "behaviour_label")]
+top <- top[order(-top$area_ha), c("from_label", "to_label", "area_ha", "ratio",
+                                 "tolerated_error_percent")]
 knitr::kable(head(top, 5), digits = 1, row.names = FALSE,
-             col.names = c("Origin", "Destination", "Area (ha)", "Ratio", "Pattern"))
+             col.names = c("Origin", "Destination", "Area (ha)", "Ratio", "Tolerated error (%)"))
 ```
+
+The **tolerated error** (`tolerated_error_percent`) measures the strength of the
+evidence: it is the smallest share of the class of origin that would have to be
+misclassified for the preference to disappear (Aldwaik and Pontius, 2013). To
+cancel the advance of soybean over pasture, `r num(ps$tolerated_error_percent, 0)`%
+of the pasture of 1985 would have to be another class. The conversion of wetland
+to forest, in contrast, although `r num(wf$ratio, 1)` times the reference, would be
+cancelled by an error of `r num(wf$tolerated_error_percent, 1)`% of the wetland.
+Above the reference, the error is one of commission (cells wrongly mapped as the
+class); below it, one of omission (cells of the class that the map left out).
 
 To look closely at one class, `gain_class` and `loss_class` choose the gains and
 losses in focus. The plot compares the observed area with the area each class
@@ -143,9 +154,9 @@ annual$plots$stationarity
 
 ::: {.atencao}
 The uniform reference is a term of comparison, not a forecast or a statistical
-test: "targeted" describes a pattern, not a cause. Small deviations, in classes of
-a few hectares, may come from classification errors in the maps (Aldwaik and
-Pontius, 2013).
+test: "targeted" describes a pattern, not a cause. The tolerated error is
+hypothetical and has no threshold: read it against the commission and omission
+errors of the class in question, not against the overall accuracy of the map.
 :::
 
 The same analysis exists in the [OpenLand](https://github.com/reginalexavier/OpenLand)

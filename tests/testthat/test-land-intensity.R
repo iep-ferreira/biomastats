@@ -48,6 +48,59 @@ test_that("intervals of different duration are compared per year", {
   expect_equal(same$interval$behaviour, rep("uniform", 2))
 })
 
+test_that("the tolerated error is the smallest one that brings a line to the reference", {
+  # 7.5 of the 30 ha of agriculture mapped in excess: (12 - 7.5) / (30 - 7.5) = 20%.
+  m <- forest_matrix()
+  l <- .intensity_levels(list(m, m), c(2000, 2001, 2011))
+  forest <- pick(l$transition, process = "gain", to = 3, start_year = 2000)
+  expect_equal(forest$tolerated_error_percent, 100 * c(7.5 / 67.5, 7.5 / 30))
+  expect_equal(l$interval$tolerated_error_percent, abs(c(18, 1.8) - 360 / 110) * c(1, 10))
+  for (d in l[c("category", "transition")]) {
+    expect_identical(is.na(d$tolerated_error_percent), is.na(d$behaviour))
+    d <- d[!is.na(d$behaviour), ]
+    e <- d$tolerated_error_percent / 100
+    expect_true(all(e >= 0 & e <= 1))
+    # Commission leaves the mapped class; omission returns to it.
+    error <- ifelse(d$ratio > 1, -e * d$base_ha, e / (1 - e) * d$base_ha)
+    years <- d$end_year - d$start_year
+    left <- d$base_ha + error > 1e-9
+    expect_equal((100 * (d$area_ha + error) / (d$base_ha + error) / years)[left], d$uniform[left])
+  }
+  expect_true(all(is.na(.intensity_levels(list(m), c(2000, 2001))$interval$tolerated_error_percent)))
+  # Full change: every line is on the reference and there is no error to compute.
+  swap <- matrix(c(0, 5, 3, 0), 2, dimnames = rep(list(c("3", "15")), 2))
+  e <- .intensity_levels(list(swap), c(2000, 2001))$category$tolerated_error_percent
+  expect_equal(e, rep(0, 4))
+})
+
+test_that("the tolerated error reproduces the published case of Aldwaik and Pontius (2013)", {
+  # Plum Island Ecosystems, 1991-1999: pixel counts from Table 1 of Aldwaik and
+  # Pontius (2012), in the four categories of the 2013 article.
+  land <- c("Built", "Agriculture", "Range", "Forest", "Water", "Wetland", "Barren")
+  m <- matrix(c(504079, 28, 499, 8550, 2, 150, 44,
+                5609, 51661, 558, 291, 0, 0, 18,
+                4062, 149, 20012, 213, 0, 12, 0,
+                27146, 165, 463, 492813, 16, 510, 465,
+                0, 0, 0, 9, 24744, 148, 216,
+                208, 0, 31, 1556, 53, 105546, 25,
+                2221, 0, 0, 49, 335, 33, 7452), 7, byrow = TRUE, dimnames = list(land, land))
+  four <- c(Built = 1, Agriculture = 4, Range = 4, Forest = 2, Water = 3, Wetland = 3, Barren = 4)
+  m <- t(rowsum(t(rowsum(m, four)), four))
+  l <- .intensity_levels(list(m), c(1991, 1999))
+  pixels_per_year <- function(d) {
+    e <- d$tolerated_error_percent / 100
+    round(d$base_ha * ifelse(d$ratio > 1, e, e / (1 - e)) / 8)
+  }
+  built <- 1; woods <- 2
+  published <- function(level, ...) pixels_per_year(pick(l[[level]], ...))
+  expect_equal(published("category", process = "gain", code = built), 2144)
+  expect_equal(published("category", process = "gain", code = woods), 1366)
+  expect_equal(published("category", process = "loss", code = woods), 896)
+  expect_equal(published("category", process = "loss", code = built), 1602)
+  expect_equal(published("transition", process = "gain", from = woods, to = built), 35)
+  expect_equal(published("transition", process = "loss", from = woods, to = built), 843)
+})
+
 test_that("a landscape without change or with a single class has no reference", {
   still <- diag(c(5, 3)); dimnames(still) <- rep(list(c("3", "15")), 2)
   l <- .intensity_levels(list(still, still), c(2000, 2001, 2002))

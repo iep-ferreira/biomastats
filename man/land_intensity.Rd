@@ -79,11 +79,24 @@ comparada com \eqn{v_i = L_i / ((A - b_i) d)}.
 uniforme atribuiria a linha e \code{deviation_ha} e a diferenca entre a area
 observada e essa; os desvios somam zero em cada conjunto comparado.
 
+Nas tres tabelas, \code{tolerated_error_percent} e a menor porcentagem de area mal
+classificada que bastaria para anular o desvio (Aldwaik e Pontius 2013):
+quanto maior, mais forte a evidencia. Com u a referencia, o erro minimo e
+\eqn{E = |desvio| / (1 - u d / 100)}. Acima da referencia, trata-se de
+inclusao indevida, em \% da area mapeada da classe; abaixo dela, de omissao, em
+\% da area que a classe teria com o erro corrigido. A classe e a da base da
+intensidade: na categoria, a que ganha (mapa final) ou a que perde (mapa
+inicial); na transicao dado o ganho, a de origem (mapa inicial); dada a perda,
+a de destino (mapa final). No intervalo, e a mudanca indevida ou omitida, em \%
+da area total; se maior que a area sem mudanca, nenhuma omissao o explicaria.
+
 A referencia uniforme e um termo de comparacao, nao uma previsao nem um
 teste estatistico: "targeted" descreve um padrao observado, nao uma causa.
-Os desvios tambem podem refletir erros de classificacao dos mapas (Aldwaik
-e Pontius 2013), que a funcao nao estima. A intensidade de ganho e limitada
-a 100/d \% por ano, valor de toda classe ausente no inicio do intervalo.
+O erro tolerado e hipotetico: a funcao nao estima o erro real dos mapas nem
+adota um limiar. Interprete-o com os erros de inclusao e de omissao da classe
+em questao, e nao com a acuracia global do mapa, e considere o numero de
+celulas envolvido. A intensidade de ganho e limitada a 100/d \% por ano, valor
+de toda classe ausente no inicio do intervalo.
 
 Conversoes possiveis que nao ocorreram entram com area zero e sao evitadas.
 Uma conversao so e avaliada quando a classe que ganha (ou perde) teve ganho

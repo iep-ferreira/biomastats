@@ -6,9 +6,11 @@
   anos, com intervalos de durações diferentes e teste de estacionariedade. Seis
   gráficos: linha do tempo, estacionariedade, intensidades espelhadas, mosaico de
   tamanho e intensidade, matriz de todas as conversões e classe em destaque
-  (observado e uniforme). Tabelas e gráficos em português ou inglês, com nomes de
-  colunas e códigos fixos. Resultados iguais aos do OpenLand (Exavier e Zeilhofer
-  2020) em 420 valores, com diferença máxima de 1e-14.
+  (observado e uniforme). A coluna `tolerated_error_percent` traz a menor
+  porcentagem de erro de classificação que anularia cada padrão (Aldwaik e Pontius
+  2013), medida da força da evidência. Tabelas e gráficos em português ou inglês,
+  com nomes de colunas e códigos fixos. Resultados iguais aos do OpenLand (Exavier
+  e Zeilhofer 2020) em 420 valores, com diferença máxima de 1e-14.
 * `series_correlation()` testa vários pares na mesma chamada e ajusta os
   p-valores para testes múltiplos. Sem `series_x` e `series_y`, compara todos os
   pares de classes; também aceita um conjunto de classes ou uma classe contra

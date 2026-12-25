@@ -320,6 +320,13 @@ tolerancia relativa de 1e-6, por causa do ruido das areas geodesicas. Conversoes
 possiveis com area zero entram como evitadas; sem ganho (ou perda) a distribuir,
 `behaviour` e NA. Os desvios em hectares somam zero em cada conjunto comparado.
 
+`tolerated_error_percent` e o erro minimo hipotetico de Aldwaik e Pontius (2013),
+em % da area mapeada da classe (inclusao, acima da referencia) ou da area corrigida
+(omissao, abaixo dela); no intervalo, em % da area total. Difere da "error
+intensity" do artigo, relativa a area convertida: aqui a base e a dos erros de
+inclusao e omissao publicados por classe. Os testes reproduzem seis valores do
+artigo a partir da tabela de contingencia publicada em 2012.
+
 Validacao: o CSV `tests/testthat/fixtures/openland-reference.csv` traz 192 valores
 calculados com o OpenLand 1.0.5 (`development/gerar_referencia_openland.R`) sobre
 os mapas de exemplo; a diferenca maxima foi de 1e-15. Com os dados SL_2002_2014 do
