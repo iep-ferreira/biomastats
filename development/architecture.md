@@ -415,7 +415,8 @@ etapa. A API analítica é composta por objetos serializáveis e interoperáveis
 - `series_correlation()` recebe duas classes escolhidas, plota as duas séries e
   retorna uma medida de associação com significância. Com várias classes (ou
   nenhuma indicada), testa todos os pares pedidos como uma única família e
-  acrescenta o p-valor ajustado para testes múltiplos (`p_adjust`).
+  acrescenta o p-valor ajustado para testes múltiplos (`p_adjust`: Holm ou
+  Benjamini-Yekutieli, válidos sob dependência).
 - `series_fit_regime()` recebe uma classe e um modelo explícito. `segmented`,
   `bent_cable`, `prob_bent_uniform` e `prob_bent_logistic` mantêm continuidade;
   os dois últimos são bent-cables probabilísticos com limiar aleatório.
@@ -462,7 +463,7 @@ anuais, candidatos, modelos completos, coeficientes/covariancia condicional,
 transicoes, residuos/inovacoes, diagnosticos, correlacoes e projecoes. A faixa
 q20-q80 e a regiao transiente do limiar uniforme (tau +/- 0.6*gamma), nao um
 intervalo de confianca do centro. Pearson/Spearman incluem niveis, diferencas e
-residuos; p-valores e ajuste BH sao exploratorios diante da autocorrelacao,
+residuos; p-valores e ajuste (Holm ou BY) sao exploratorios diante da autocorrelacao,
 selecao e natureza composicional das areas. Diferencas de area nao substituem
 as matrizes de transicao espacial de land_change.
 

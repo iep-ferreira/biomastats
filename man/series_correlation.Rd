@@ -12,7 +12,7 @@ series_correlation(
   method = c("pearson", "spearman", "kendall"),
   language = c("pt", "en"),
   build_plot = TRUE,
-  p_adjust = c("BH", "BY", "holm", "bonferroni", "none")
+  p_adjust = c("holm", "BY")
 )
 }
 \arguments{
@@ -31,8 +31,7 @@ series_correlation(
 \item{build_plot}{Return editable ggplots.}
 
 \item{p_adjust}{Adjustment for multiple testing, applied to several pairs:
-\code{"BH"} (default), \code{"BY"}, \code{"holm"}, \code{"bonferroni"} or \code{"none"}. See
-\code{\link[stats:p.adjust]{stats::p.adjust()}}.}
+\code{"holm"} (default) or \code{"BY"}. See Details and \code{\link[stats:p.adjust]{stats::p.adjust()}}.}
 }
 \value{
 A \code{biomastats_series_correlation} object with \code{data} (year and both
@@ -68,12 +67,19 @@ repeated pairs.
 }
 
 The adjustment only covers the pairs tested in the same call, so choose the
-family before looking at the results. \code{"BH"} controls the false discovery
-rate for independent or positively dependent tests; \code{"BY"} controls it under
-any dependence and is more conservative, which suits pairs that share
-classes; \code{"holm"} and \code{"bonferroni"} control the probability of any false
-positive. No adjustment removes the negative association induced by class
-areas that sum to a constant.
+family before looking at the results. Pairs share classes, and class areas
+sum to a constant, so the tests are dependent, often negatively. Only
+adjustments valid under any dependence are accepted: \code{"holm"} (Holm, 1979)
+controls the probability of any false positive, and \code{"BY"} (Benjamini and
+Yekutieli, 2001) controls the false discovery rate. \code{"BH"} is not accepted
+because it requires independent or positively dependent tests;
+\code{"bonferroni"} is valid, but never more powerful than \code{"holm"}.
+
+The adjustment assumes that each p-value is valid. For Spearman and Kendall
+it uses \code{p_value}, which ignores the autocorrelation of the series; prefer
+Pearson, adjusted from \code{p_serial}, for inference. No adjustment removes the
+negative association induced by class areas that sum to a constant, so the
+coefficients remain descriptive.
 }
 \examples{
 areas <- data.frame(year = rep(1985:2004, 3), code = rep(c(3, 15, 39), each = 20),
@@ -83,4 +89,12 @@ series_correlation(series, 39, 15, build_plot = FALSE)$association
 all_pairs <- series_correlation(series, transformation = "difference",
                                 p_adjust = "BY", build_plot = FALSE)
 all_pairs$association
+}
+\references{
+Holm, S. (1979). A simple sequentially rejective multiple test
+procedure. Scandinavian Journal of Statistics, 6(2), 65-70.
+
+Benjamini, Y. and Yekutieli, D. (2001). The control of the false discovery
+rate in multiple testing under dependency. Annals of Statistics, 29(4),
+1165-1188.
 }

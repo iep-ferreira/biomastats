@@ -14,8 +14,9 @@
 * `series_correlation()` testa vários pares na mesma chamada e ajusta os
   p-valores para testes múltiplos. Sem `series_x` e `series_y`, compara todos os
   pares de classes; também aceita um conjunto de classes ou uma classe contra
-  várias. `p_adjust` oferece `"BH"` (FDR de Benjamini-Hochberg, padrão), `"BY"`,
-  `"holm"`, `"bonferroni"` e `"none"`. O ajuste usa `p_serial` em Pearson e
+  várias. `p_adjust` aceita `"holm"` (padrão) e `"BY"` (Benjamini-Yekutieli), válidos
+  sob qualquer dependência; Benjamini-Hochberg não é aceito, pois os pares
+  compartilham classes e as áreas têm soma constante. O ajuste usa `p_serial` em Pearson e
   `p_value` em Spearman e Kendall; a tabela ganha `p_adjusted`, e `multiplicity`
   registra o método e o número de testes. Novo gráfico `plots$matrix`.
 * A comparação de um único par não muda: mesmos argumentos, resultados e

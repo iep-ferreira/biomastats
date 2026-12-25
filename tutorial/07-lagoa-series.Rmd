@@ -35,8 +35,8 @@ associação pode ser diferente.
 
 Ao comparar muitas classes, alguns pares parecem associados por acaso. Sem
 indicar as classes, a função testa todos os pares e ajusta os p-valores para
-testes múltiplos, por padrão com a taxa de falsas descobertas de
-Benjamini-Hochberg (`p_adjust = "BH"`):
+testes múltiplos pelo método de Holm (`p_adjust = "holm"`), que não exige
+independência entre os testes:
 
 ```{r correlacao-pares, fig.height=5}
 pares <- series_correlation(series, transformation = "difference")

@@ -132,8 +132,8 @@ test_that("a single pair keeps its contract and is not adjusted", {
   expect_named(z, c("data", "paired", "association", "class_dictionary", "metadata", "plots"))
   expect_named(z$association, c("series_x", "series_y", "transformation", "method", "n", "estimate",
                                 "p_value", "n_effective", "p_serial"))
-  expect_warning(series_correlation(d, 3, 15, build_plot = FALSE, p_adjust = "BH"), "p_adjust")
-  expect_no_warning(series_correlation(d, 3, 15, build_plot = FALSE, p_adjust = "none"))
+  expect_warning(series_correlation(d, 3, 15, build_plot = FALSE, p_adjust = "BY"), "p_adjust")
+  expect_no_warning(series_correlation(d, 3, 15, build_plot = FALSE))
 })
 
 test_that("all pairs reproduce the pairwise calls, for every transformation and method", {
@@ -147,22 +147,22 @@ test_that("all pairs reproduce the pairwise calls, for every transformation and 
                          method = method, build_plot = FALSE)$association))
     expect_equal(a[names(single)], single)
     expect_equal(z$multiplicity$p_column, if (method == "pearson") "p_serial" else "p_value")
-    expect_equal(a$p_adjusted, p.adjust(a[[z$multiplicity$p_column]], "BH"))
+    expect_equal(a$p_adjusted, p.adjust(a[[z$multiplicity$p_column]], "holm"))
   }
 })
 
-test_that("Benjamini-Hochberg follows its definition and the other methods are available", {
+test_that("Holm and Benjamini-Yekutieli follow their definitions and other adjustments are refused", {
   d <- family_fixture()
   p <- series_correlation(d, build_plot = FALSE)$association$p_serial
   m <- length(p); o <- order(p)
-  bh <- numeric(m); bh[o] <- pmin(1, rev(cummin(rev(p[o] * m / seq_len(m)))))
   adjusted <- function(method) series_correlation(d, build_plot = FALSE, p_adjust = method)$association$p_adjusted
-  expect_equal(adjusted("BH"), bh)
-  expect_equal(adjusted("BY"), pmin(1, bh * sum(1 / seq_len(m))))
-  expect_equal(adjusted("bonferroni"), pmin(1, p * m))
-  expect_equal(adjusted("holm"), p.adjust(p, "holm"))
-  expect_equal(adjusted("none"), p)
-  expect_error(series_correlation(d, p_adjust = "fdr2"), "arg")
+  by <- numeric(m); by[o] <- pmin(1, rev(cummin(rev(p[o] * m * sum(1 / seq_len(m)) / seq_len(m)))))
+  holm <- numeric(m); holm[o] <- pmin(1, cummax(p[o] * (m - seq_len(m) + 1)))
+  expect_equal(adjusted("BY"), by)
+  expect_equal(adjusted("holm"), holm)
+  expect_equal(series_correlation(d, build_plot = FALSE)$association$p_adjusted, holm)
+  for (method in list("BH", "fdr", "bonferroni", "none", "hochberg", "hommel", c("holm", "BY"), NA, NULL))
+    expect_error(series_correlation(d, build_plot = FALSE, p_adjust = method), "dependentes")
 })
 
 test_that("the family is the set of distinct pairs that was requested", {
@@ -189,7 +189,7 @@ test_that("pairs with a constant series have no test and do not count", {
   expect_equal(sum(constant), 3)
   expect_true(all(is.na(z$association$p_adjusted[constant])))
   expect_equal(z$multiplicity[c("pairs", "n_tests")], list(pairs = 6L, n_tests = 3L))
-  expect_equal(z$association$p_adjusted[!constant], p.adjust(z$association$p_serial[!constant], "BH"))
+  expect_equal(z$association$p_adjusted[!constant], p.adjust(z$association$p_serial[!constant], "holm"))
   expect_no_error(ggplot2::ggplot_build(z$plots$matrix))
 })
 
@@ -198,8 +198,8 @@ test_that("the coefficient matrix is an editable ggplot with labels in both lang
   pt <- series_correlation(d); en <- series_correlation(d, language = "en", p_adjust = "BY")
   expect_named(pt$plots, "matrix")
   for (z in list(pt, en)) expect_s3_class(ggplot2::ggplot_build(z$plots$matrix), "ggplot_built")
-  expect_match(pt$plots$matrix$labels$caption, "BH; 6 testes", fixed = TRUE)
-  expect_match(en$plots$matrix$labels$caption, "BY; 6 tests", fixed = TRUE)
+  expect_match(pt$plots$matrix$labels$caption, "Holm; 6 testes", fixed = TRUE)
+  expect_match(en$plots$matrix$labels$caption, "Benjamini-Yekutieli; 6 tests", fixed = TRUE)
   restored <- tempfile(fileext = ".rds"); on.exit(unlink(restored))
   saveRDS(pt, restored)
   expect_equal(readRDS(restored)$association, pt$association)

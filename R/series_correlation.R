@@ -14,12 +14,19 @@
 #'   repeated pairs.
 #'
 #' The adjustment only covers the pairs tested in the same call, so choose the
-#' family before looking at the results. `"BH"` controls the false discovery
-#' rate for independent or positively dependent tests; `"BY"` controls it under
-#' any dependence and is more conservative, which suits pairs that share
-#' classes; `"holm"` and `"bonferroni"` control the probability of any false
-#' positive. No adjustment removes the negative association induced by class
-#' areas that sum to a constant.
+#' family before looking at the results. Pairs share classes, and class areas
+#' sum to a constant, so the tests are dependent, often negatively. Only
+#' adjustments valid under any dependence are accepted: `"holm"` (Holm, 1979)
+#' controls the probability of any false positive, and `"BY"` (Benjamini and
+#' Yekutieli, 2001) controls the false discovery rate. `"BH"` is not accepted
+#' because it requires independent or positively dependent tests;
+#' `"bonferroni"` is valid, but never more powerful than `"holm"`.
+#'
+#' The adjustment assumes that each p-value is valid. For Spearman and Kendall
+#' it uses `p_value`, which ignores the autocorrelation of the series; prefer
+#' Pearson, adjusted from `p_serial`, for inference. No adjustment removes the
+#' negative association induced by class areas that sum to a constant, so the
+#' coefficients remain descriptive.
 #' @param object A prepared `biomastats_time_series` object or native input.
 #' @param series_x,series_y Class codes: one each for a single pair, or several
 #'   (or `NULL`) for a family of pairs. See Details.
@@ -29,8 +36,7 @@
 #' @param language Plot labels, `"pt"` or `"en"`.
 #' @param build_plot Return editable ggplots.
 #' @param p_adjust Adjustment for multiple testing, applied to several pairs:
-#'   `"BH"` (default), `"BY"`, `"holm"`, `"bonferroni"` or `"none"`. See
-#'   [stats::p.adjust()].
+#'   `"holm"` (default) or `"BY"`. See Details and [stats::p.adjust()].
 #' @return A `biomastats_series_correlation` object with `data` (year and both
 #'   areas), `paired` (values used in the association), `association` (one row:
 #'   coefficient, `p_value`, and for Pearson `n_effective` and `p_serial`),
@@ -45,6 +51,12 @@
 #'   Pearson, `p_value` otherwise), the number of `pairs` and the number of
 #'   valid tests (`n_tests`). Pairs with a constant series have no test (`NA`)
 #'   and do not count.
+#' @references Holm, S. (1979). A simple sequentially rejective multiple test
+#'   procedure. Scandinavian Journal of Statistics, 6(2), 65-70.
+#'
+#'   Benjamini, Y. and Yekutieli, D. (2001). The control of the false discovery
+#'   rate in multiple testing under dependency. Annals of Statistics, 29(4),
+#'   1165-1188.
 #' @examples
 #' areas <- data.frame(year = rep(1985:2004, 3), code = rep(c(3, 15, 39), each = 20),
 #'                     area = c(50 + sin(1:20), 80 - 1:20 + cos(1:20), 20 + 1:20))
@@ -58,16 +70,18 @@ series_correlation <- function(object, series_x = NULL, series_y = NULL,
                                transformation = c("level", "difference", "detrended"),
                                method = c("pearson", "spearman", "kendall"),
                                language = c("pt", "en"), build_plot = TRUE,
-                               p_adjust = c("BH", "BY", "holm", "bonferroni", "none")) {
+                               p_adjust = c("holm", "BY")) {
   transformation <- match.arg(transformation); method <- match.arg(method)
   language <- match.arg(language)
   adjust_requested <- !missing(p_adjust)
-  p_adjust <- match.arg(p_adjust)
+  if (adjust_requested && !(is.character(p_adjust) && length(p_adjust) == 1L && p_adjust %in% c("holm", "BY")))
+    stop("p_adjust deve ser \"holm\" ou \"BY\", v\u00e1lidos para testes dependentes, como pares que compartilham classes.")
+  p_adjust <- p_adjust[1]
   obj <- .as_series_object(object)
   if (length(series_x) != 1 || length(series_y) != 1)
     return(.series_correlation_family(obj, series_x, series_y, transformation, method,
                                       language, build_plot, p_adjust))
-  if (adjust_requested && p_adjust != "none")
+  if (adjust_requested)
     warning("p_adjust ignorado: h\u00e1 um \u00fanico par. Informe todas as classes comparadas na mesma chamada.")
   if (identical(as.character(series_x), as.character(series_y))) stop("series_x e series_y devem ser classes distintas.")
   data <- merge(.series_one(obj, series_x), .series_one(obj, series_y), by = "year", suffixes = c("_x", "_y"))
@@ -210,7 +224,7 @@ series_correlation <- function(object, series_x = NULL, series_y = NULL,
   a$label <- ifelse(is.na(a$estimate), "\u2013",
                     paste0(sprintf("%.2f", a$estimate), ifelse(!is.na(a$p_adjusted) & a$p_adjusted < .05, "*", "")))
   a$dark <- !is.na(a$estimate) & abs(a$estimate) > .6
-  adjusted <- if (m$method == "none") .tr(language, "sem ajuste", "unadjusted") else m$method
+  adjusted <- if (m$method == "holm") "Holm" else "Benjamini-Yekutieli"
   ggplot2::ggplot(a, ggplot2::aes(x, y, fill = estimate)) +
     ggplot2::geom_tile(colour = "white", linewidth = .6) +
     ggplot2::geom_text(ggplot2::aes(label = label, colour = dark), size = 3, show.legend = FALSE) +

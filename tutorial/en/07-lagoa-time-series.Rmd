@@ -37,8 +37,8 @@ alone, the association may differ.
 
 When many classes are compared, some pairs look associated by chance. Without
 chosen classes, the function tests all pairs and adjusts the p-values for
-multiple testing, by default with the Benjamini-Hochberg false discovery rate
-(`p_adjust = "BH"`):
+multiple testing with the Holm method (`p_adjust = "holm"`), which does not
+require independent tests:
 
 ```{r correlation-pairs, fig.height=5}
 pairs <- series_correlation(series, transformation = "difference", language = "en")
