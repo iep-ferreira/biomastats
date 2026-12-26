@@ -1,3 +1,8 @@
+# Prefix of the tile files: "coverage" for the "cover" data type.
+.map_file_prefix <- function(type) {
+  if (identical(as.character(type), "cover")) "coverage" else as.character(type)
+}
+
 .find_local_map_file <- function(
     export_folder_path,
     fragment,
@@ -5,11 +10,7 @@
     type = "cover",
     collection = "10") {
 
-  file_prefix <- if (identical(as.character(type), "cover")) {
-    "coverage"
-  } else {
-    as.character(type)
-  }
+  file_prefix <- .map_file_prefix(type)
   candidates <- file.path(
     export_folder_path,
     paste0(
@@ -23,11 +24,77 @@
   if (length(valid) > 0L) valid[[1L]] else NA_character_
 }
 
+# MD5 recorded in the manifest for one copy of a tile, or NA when absent.
+.record_md5 <- function(record) {
+  value <- record$md5_checksum
+  if (length(value) != 1L || is.na(value)) return(NA_character_)
+  value <- tolower(trimws(as.character(value)))
+  if (grepl("^[0-9a-f]{32}$", value)) value else NA_character_
+}
+
+# TRUE or FALSE; NA when the manifest has no checksum to compare with.
+.md5_matches <- function(path, expected) {
+  if (is.na(expected)) return(NA)
+  identical(unname(tools::md5sum(path)), expected)
+}
+
+.has_content <- function(path) {
+  size <- file.info(path)$size
+  !is.na(size) && size > 0
+}
+
+# Obtain one copy of a tile. The download goes to a temporary file, which only
+# enters the library if it is not empty and its MD5 matches the manifest.
+# Returns the path and whether it was verified, or the reason of the failure.
+.fetch_tile_copy <- function(record, export_folder_path) {
+  if (!identical(basename(record$file_name), record$file_name)) {
+    stop("The manifest returned an unsafe file name.", call. = FALSE)
+  }
+  local_path <- file.path(export_folder_path, record$file_name)
+  expected <- .record_md5(record)
+  if (.has_content(local_path) && !isFALSE(.md5_matches(local_path, expected))) {
+    return(list(path = local_path, unverified = FALSE))
+  }
+
+  temporary <- tempfile("tile-", tmpdir = export_folder_path, fileext = ".part")
+  on.exit(unlink(temporary, force = TRUE), add = TRUE)
+  message("Downloading map fragment to: ", local_path)
+  failure <- tryCatch({
+    download_public_gdrive_file(
+      file_link = record$shareable_link,
+      local_path = temporary
+    )
+    NULL
+  }, error = conditionMessage)
+  if (is.null(failure) && !.has_content(temporary)) failure <- "empty file"
+  if (is.null(failure) && isFALSE(.md5_matches(temporary, expected))) {
+    failure <- "the MD5 checksum does not match the manifest"
+  }
+  if (!is.null(failure)) {
+    message("Copy discarded: ", failure, ".")
+    return(list(path = NA_character_, failure = failure))
+  }
+  if (!file.rename(temporary, local_path)) {
+    stop("Could not save the map fragment to: ", local_path, call. = FALSE)
+  }
+  list(path = local_path, unverified = is.na(expected))
+}
+
 #' Download one map fragment for one or more years
 #'
 #' Reuses valid local files before reading the cached tile manifest. For each
-#' missing year, one of the available links is selected at random and
-#' downloaded.
+#' missing year, the available copies are tried in random order until one passes
+#' the integrity check.
+#'
+#' @details
+#' **Integrity.** The manifest records the MD5 checksum of each tile. The
+#' downloaded file is compared with it before entering `export_folder_path`; a
+#' copy that differs is discarded and the next one is tried (a single copy is
+#' downloaded twice before giving up). If no copy passes, the function stops and
+#' nothing is saved for that year. Copies without a recorded checksum are used
+#' last and reported in a warning. Files already in the folder are reused without
+#' a new check, so that the library also works offline; use [verify_maps()] to
+#' check them.
 #'
 #' @param fragment Fragment identifier.
 #' @param type Data type used by the manifest cache.
@@ -36,6 +103,7 @@
 #' @param year One or more years to select from the manifest.
 #' @param export_folder_path Directory where the raster file will be stored.
 #' @return Invisibly returns the local file paths in the same order as `year`.
+#' @seealso [verify_maps()] to check files already downloaded.
 #' @export
 #'
 #' @examples
@@ -93,6 +161,7 @@ download_maps <- function(
   )
   response <- jsonlite::fromJSON(manifest_json, simplifyVector = FALSE)
   manifest <- response$result
+  unverified <- character()
   for (index in which(missing_files)) {
     current_year <- years[[index]]
     year_records <- manifest$years[[current_year]]
@@ -128,40 +197,31 @@ download_maps <- function(
       )
     }
 
-    selected <- year_records[[sample.int(length(year_records), size = 1L)]]
-    shared_link <- selected$shareable_link
-    file_name <- selected$file_name
+    # Random order spreads the load; copies with a checksum come first.
+    copies <- year_records[sample.int(length(year_records))]
+    copies <- copies[order(is.na(vapply(copies, .record_md5, character(1L))))]
+    for (copy in rep(copies, length.out = max(2L, length(copies)))) {
+      result <- .fetch_tile_copy(copy, export_folder_path)
+      if (!is.na(result$path)) break
+    }
+    if (is.na(result$path)) {
+      stop(
+        "No valid copy of fragment ", fragment, " in year ", current_year,
+        " could be obtained (last failure: ", result$failure, "). ",
+        "Nothing was saved for this year.",
+        call. = FALSE
+      )
+    }
+    if (result$unverified) unverified <- c(unverified, basename(result$path))
+    local_paths[[index]] <- result$path
+  }
 
-    if (!identical(basename(file_name), file_name)) {
-      stop("The manifest returned an unsafe file name.", call. = FALSE)
-    }
-    local_path <- file.path(export_folder_path, file_name)
-    local_size <- if (file.exists(local_path)) {
-      file.info(local_path)$size
-    } else {
-      NA_real_
-    }
-    if (!is.na(local_size) && local_size > 0) {
-      local_paths[[index]] <- local_path
-      next
-    }
-
-    message("Downloading map fragment to: ", local_path)
-    download_public_gdrive_file(
-      file_link = shared_link,
-      local_path = local_path
+  if (length(unverified) > 0L) {
+    warning(
+      "Integrity not verified, since the manifest has no MD5 checksum for: ",
+      paste(unverified, collapse = ", "),
+      call. = FALSE
     )
-
-    downloaded_size <- if (file.exists(local_path)) {
-      file.info(local_path)$size
-    } else {
-      NA_real_
-    }
-    if (is.na(downloaded_size) || downloaded_size <= 0) {
-      stop("The map fragment download did not produce a valid file.", call. = FALSE)
-    }
-
-    local_paths[[index]] <- local_path
   }
 
   invisible(unname(local_paths))

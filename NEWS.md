@@ -27,6 +27,14 @@
   aumentava as áreas e podia mudar as métricas na borda (cerca de 4% a mais de
   células na fazenda Lagoa do Sino). Objetos gerados por essas vias na 2.1.0
   devem ser recalculados.
+* `download_maps()`, e com ela `load_rasters(method = "download")`, confere o MD5
+  de cada ladrilho com o registrado no manifesto antes de gravá-lo na biblioteca. A
+  cópia diferente é descartada e a próxima é tentada (se só há uma, ela é baixada
+  mais uma vez); se nenhuma confere, a função para com erro e nada é gravado para
+  aquele ano. Cópias sem MD5 no manifesto são usadas por último, com aviso. Antes,
+  bastava o arquivo existir e não estar vazio.
+* Nova função `verify_maps()`: confere com o manifesto os ladrilhos já guardados em
+  uma pasta, como os baixados por versões anteriores.
 * **Mudança de comportamento.** `make_polygon()` grava `polygon.shp` na pasta
   temporária da sessão do R, e não mais na pasta do pacote instalado. A chamada
   automática continua: sem área informada, `load_rasters()` e `load_lulc()` usam o

@@ -30,7 +30,8 @@ Para a documentação completa, use `?nome_da_função` no R.
 | `download_mapbiomas()` | Baixa a coleção nacional, um arquivo por ano | pasta de destino |
 | `load_rasters_from_folder()` | Abre os mapas nacionais guardados em uma pasta | pasta da coleção |
 | `check_maps()` | Confere, baixa e junta por ano os recortes necessários | recortes e anos |
-| `download_maps()` | Baixa um recorte para um ou mais anos | recorte e anos |
+| `download_maps()` | Baixa um recorte para um ou mais anos e confere a integridade de cada arquivo (MD5) | recorte e anos |
+| `verify_maps()` | Confere a integridade dos recortes já guardados em uma pasta | pasta |
 | `fetch_tile_manifest()` | Consulta a lista de arquivos de um recorte na API do Bioma Stats | recorte |
 
 ## Áreas, mapas e classes {-}

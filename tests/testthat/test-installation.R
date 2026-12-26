@@ -9,7 +9,7 @@ test_that("biomastats is installed and loadable", {
 test_that("NAMESPACE exports exactly the public functions", {
   public <- c(
     # acquisition and preparation
-    "load_rasters", "load_rasters_from_folder", "check_maps", "download_maps",
+    "load_rasters", "load_rasters_from_folder", "check_maps", "download_maps", "verify_maps",
     "download_mapbiomas", "fetch_tile_manifest", "compare_shapefiles", "get_api_values",
     "post_to_biomastats", "download_public_gdrive_file", "get_gdrive_filename",
     "make_polygon", "circle_coords", "square_coords", "hexagon_coords",

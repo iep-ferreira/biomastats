@@ -50,6 +50,7 @@ export(series_diagnostics)
 export(series_fit_regime)
 export(series_forecast)
 export(square_coords)
+export(verify_maps)
 import(ggplot2)
 import(ggspatial)
 importFrom(dplyr,

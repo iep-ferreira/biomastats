@@ -31,7 +31,8 @@ For full documentation, run `?function_name` in R.
 | `download_mapbiomas()` | Downloads the national collection, one file per year | destination folder |
 | `load_rasters_from_folder()` | Opens the national maps stored in a folder | collection folder |
 | `check_maps()` | Checks, downloads and merges the required tiles for each year | tiles and years |
-| `download_maps()` | Downloads one tile for one or more years | tile and years |
+| `download_maps()` | Downloads one tile for one or more years and checks the integrity of each file (MD5) | tile and years |
+| `verify_maps()` | Checks the integrity of the tiles already stored in a folder | folder |
 | `fetch_tile_manifest()` | Retrieves the file list of a tile from the Bioma Stats API | tile |
 
 ## Areas, maps and classes {-}
