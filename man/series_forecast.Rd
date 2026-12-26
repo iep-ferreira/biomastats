@@ -9,7 +9,10 @@ series_forecast(
   horizon = 5L,
   level = 0.95,
   language = NULL,
-  build_plot = TRUE
+  build_plot = TRUE,
+  effective_df = TRUE,
+  replicates = 200L,
+  seed = 1L
 )
 }
 \arguments{
@@ -17,18 +20,64 @@ series_forecast(
 
 \item{horizon}{Number of annual observations to project.}
 
-\item{level}{Conditional Gaussian prediction interval coverage.}
+\item{level}{Nominal coverage of the prediction interval.}
 
 \item{language}{Plot labels, \code{"pt"} or \code{"en"}; defaults to the fit language.}
 
 \item{build_plot}{Return an editable ggplot.}
+
+\item{effective_df}{Use effective degrees of freedom (default) or, if \code{FALSE},
+only the linear coefficients.}
+
+\item{replicates}{Number of simulated series for the effective degrees of
+freedom.}
+
+\item{seed}{Seed of the simulation. The state of the random number generator
+of the session is restored; \code{NULL} uses that state.}
 }
 \value{
-A \code{biomastats_series_forecast} object with \code{projection} and \code{plot}.
-The projection extends the last fitted regime, remains conditional on the
-selected model and its transitions, and does not reselect it. Negative
-predictions are flagged, never clipped.
+A \code{biomastats_series_forecast} object with \code{projection} (year,
+prediction, interval, negative-value flag and expected coverage),
+\code{degrees_of_freedom}, \code{reliability} (\code{level}, \code{label}, \code{message} and the table
+\code{criteria}), \code{last_observed} and \code{plot}. The projection remains conditional on
+the selected model and does not reselect it. Negative predictions are flagged,
+never clipped.
 }
 \description{
-Forecast one selected land-cover regime model
+Extends the last fitted regime and tells whether the series supports that
+projection. The interval uses Student's t distribution and the residual
+variance \code{RSS / (n - df)}.
+}
+\details{
+\strong{Degrees of freedom.} Given the transitions, the model is linear and has
+\code{breaks + 2} coefficients. Centres and scales are also estimated, but their
+cost is not necessarily one degree of freedom each. With \code{effective_df = TRUE},
+\code{df} is the covariance definition of Ye (1998), \code{sum(cov(y, fitted)) / sigma^2},
+estimated by refitting the model to \code{replicates} series simulated from it, with
+independent normal errors. With \code{effective_df = FALSE}, \code{df = breaks + 2}: the
+interval is conditional on the transitions, as if they were known.
+
+\strong{Reliability.} \code{reliability} gathers up to three criteria:
+\itemize{
+\item \code{last_regime_years}: years observed after the last transition (at least 8);
+\item \code{recent_conformity}: share of the last five observations inside the interval
+projected by the same model refitted without them (at least 0.8);
+\item \code{expected_coverage}: coverage of the interval in the last projected year when
+the fitted model is true, in the simulated series (at least \code{level - 0.05};
+only with \code{effective_df = TRUE}). It falls when the last regime is poorly
+identified.
+}
+
+The level is \code{"no_warning"} (all criteria met), \code{"caution"} (one not met) or
+\code{"unreliable"} (two or more not met). \code{"no_warning"} does not guarantee the
+projection: no criterion can anticipate a new transition. Use
+\code{\link[=series_validate]{series_validate()}} to measure the actual errors.
+}
+\references{
+Ye, J. (1998). On measuring and correcting the effects of data
+mining and model selection. \emph{Journal of the American Statistical
+Association}, 93(441), 120-131. \doi{10.1080/01621459.1998.10474094}
+}
+\seealso{
+\code{\link[=series_validate]{series_validate()}}
 }

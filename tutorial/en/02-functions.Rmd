@@ -54,7 +54,8 @@ For full documentation, run `?function_name` in R.
 | `series_correlation()` | Association between series, corrected for autocorrelation and multiple testing | `land_time_series()` |
 | `series_fit_regime()` | Continuous regimes with one or more transitions and bootstrap intervals | `land_time_series()` |
 | `series_diagnostics()` | Residuals, autocorrelation and goodness of fit | `series_fit_regime()` |
-| `series_forecast()` | Projection of the fitted regime, with an interval | `series_fit_regime()` |
+| `series_forecast()` | Projection of the fitted regime, with an interval and a reliability level | `series_fit_regime()` |
+| `series_validate()` | Comparison of projections with areas left out of the fit | `land_time_series()` or `series_forecast()` |
 
 ## Change, landscape and connectivity {-}
 

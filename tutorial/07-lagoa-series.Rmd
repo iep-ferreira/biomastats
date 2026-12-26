@@ -100,3 +100,41 @@ projecao$plot
 
 A projeção supõe que o regime atual continue. Ela deve ser lida como um
 cenário, e não como uma previsão de mudanças futuras no uso da terra.
+
+`projecao$reliability` diz se a série sustenta esse cenário. São três critérios:
+anos observados depois da última transição, acerto do modelo nos últimos cinco
+anos quando ajustado sem eles e cobertura esperada do intervalo.
+
+```{r echo=FALSE}
+cr <- projecao$reliability$criteria
+tabela(data.frame(Critério = c("Anos no último regime", "Acerto nos últimos cinco anos", "Cobertura esperada"),
+                  Valor = c(num(cr$value[1], 0), paste0(num(100 * cr$value[2:3], 0), "%")),
+                  Mínimo = c(num(cr$threshold[1], 0), paste0(num(100 * cr$threshold[2:3], 0), "%")), Atendido = ifelse(cr$met, "sim", "não"),
+                  check.names = FALSE), 2)
+```
+
+Resultado: **`r tolower(projecao$reliability$label)`**. A ausência de alerta não
+garante a projeção, pois nenhum critério antecipa uma nova transição.
+
+## Validação da projeção {-}
+
+`series_validate()` mede o erro real. Na forma retrospectiva, o modelo é escolhido
+e ajustado só com os anos até cada origem, e a projeção é comparada com os anos
+seguintes, já observados:
+
+```{r validacao, fig.height=4.5}
+validacao <- series_validate(series, 39, horizon = 5)
+validacao$plots$series
+```
+
+```{r include=FALSE}
+vo <- validacao$overall
+```
+
+Em `r vo$comparisons` comparações, o intervalo de 95% conteve
+`r num(100 * vo$coverage, 0)`% das áreas observadas, e o erro médio foi
+`r num(vo$relative_mae, 1)` vezes o de repetir a última área. Quando esse número
+passa de 1, a projeção serve para descrever a tendência, e não para prever a área.
+
+Quando saírem mapas novos, a mesma função confere uma projeção guardada:
+`series_validate(projecao, new_data = areas_novas)`.

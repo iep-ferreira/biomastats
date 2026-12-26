@@ -21,6 +21,25 @@
   registra o método e o número de testes. Novo gráfico `plots$matrix`.
 * A comparação de um único par não muda: mesmos argumentos, resultados e
   gráficos.
+* **Mudança de comportamento.** O intervalo de `series_forecast()` usa a
+  distribuição t de Student e desconta os graus de liberdade efetivos do ajuste,
+  isto é, também o custo de estimar as transições (Ye 1998). Eles são calculados por
+  simulação, com semente fixa e sem alterar o gerador da sessão. Antes o intervalo
+  usava a normal e descontava só os coeficientes lineares. As áreas projetadas não
+  mudam; os intervalos ficam um pouco mais largos. `effective_df = FALSE` mantém o
+  desconto só dos coeficientes lineares, com a t. O ajuste e a escolha do modelo em
+  `series_fit_regime()` não mudam.
+* `series_forecast()` informa se a série sustenta a projeção: `reliability` reúne os
+  anos observados depois da última transição, o acerto do modelo nos últimos cinco
+  anos quando ajustado sem eles e a cobertura esperada do intervalo. O resultado é
+  "sem sinais de alerta", "a usar com cautela" ou "não confiável", com mensagem e
+  nota no gráfico. A ausência de alerta não garante a projeção: nenhum critério
+  antecipa uma nova transição.
+* Nova função `series_validate()`: compara projeções com áreas que não entraram no
+  ajuste. Na forma retrospectiva, refaz a escolha do modelo só com os anos até cada
+  origem e confere os seguintes; na prospectiva, confere uma projeção guardada com
+  mapas publicados depois. Traz erro, cobertura e comparação com repetir a última
+  área, por horizonte e por nível de confiabilidade, com dois gráficos.
 * Correção: `load_local_rasters()` e `load_rasters(method = "http")` mascaram
   pelo centro das células, como documentado e como nas vias de ladrilhos e
   biblioteca. Antes incluíam células apenas tocadas pelo limite da área, o que

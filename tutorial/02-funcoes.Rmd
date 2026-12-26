@@ -53,7 +53,8 @@ Para a documentação completa, use `?nome_da_função` no R.
 | `series_correlation()` | Associação entre séries, com correção para autocorrelação e testes múltiplos | `land_time_series()` |
 | `series_fit_regime()` | Regimes contínuos com uma ou mais transições e intervalos bootstrap | `land_time_series()` |
 | `series_diagnostics()` | Resíduos, autocorrelação e qualidade do ajuste | `series_fit_regime()` |
-| `series_forecast()` | Projeção do regime ajustado, com intervalo | `series_fit_regime()` |
+| `series_forecast()` | Projeção do regime ajustado, com intervalo e nível de confiabilidade | `series_fit_regime()` |
+| `series_validate()` | Comparação das projeções com áreas que não entraram no ajuste | `land_time_series()` ou `series_forecast()` |
 
 ## Mudanças, paisagem e conectividade {-}
 

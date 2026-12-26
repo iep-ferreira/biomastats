@@ -52,19 +52,8 @@ series_fit_regime <- function(object, series,
   origin <- min(d$year); t <- d$year - origin
   models <- if (model == "auto") c("segmented", "bent_cable", "prob_bent_uniform", "prob_bent_logistic") else model
   ks <- if (!is.null(breaks)) as.integer(breaks) else 0:as.integer(max_breaks)
-  fits <- list()
-  for (m in models) for (k in ks) {
-    if (m == "linear" && k > 0) next
-    f <- .fit_regime_k(t, d$area, if (k == 0) "linear" else m, k, min_sep = min_separation)
-    if (!is.null(f)) { f$family <- m; fits[[length(fits) + 1L]] <- f }
-  }
-  fits <- fits[!duplicated(vapply(fits, function(f) paste(f$model, f$breaks), ""))]
-  if (!length(fits)) stop("Nenhum modelo de regime convergiu.")
-  tab <- do.call(rbind, lapply(fits, function(f) data.frame(model = f$model, breaks = f$breaks,
-    parameters = f$n_par, rss = f$rss, rmse = f$rmse, r_squared = f$r_squared,
-    AIC = f$aic, AICc = f$aicc, BIC = f$bic, converged = f$converged)))
-  best <- which.min(tab[[criterion]]); tab$selected <- seq_len(nrow(tab)) == best
-  selected <- fits[[best]]; selected$origin <- origin
+  choice <- .select_regime(t, d$area, models, ks, criterion, min_separation)
+  tab <- choice$table; selected <- choice$fit; selected$origin <- origin
 
   if (!is.null(seed)) set.seed(seed)
   boots <- .bootstrap_change(t, d$area, selected, as.integer(bootstrap), bootstrap_type, min_separation)
@@ -87,6 +76,24 @@ series_fit_regime <- function(object, series,
 
 
 # ---- Continuous regime models ----------------------------------------------
+
+# Fits every candidate and keeps the best one by the information criterion.
+.select_regime <- function(t, y, models, ks, criterion, min_separation) {
+  fits <- list()
+  for (m in models) for (k in ks) {
+    if (m == "linear" && k > 0) next
+    f <- .fit_regime_k(t, y, if (k == 0) "linear" else m, k, min_sep = min_separation)
+    if (!is.null(f)) { f$family <- m; fits[[length(fits) + 1L]] <- f }
+  }
+  fits <- fits[!duplicated(vapply(fits, function(f) paste(f$model, f$breaks), ""))]
+  if (!length(fits)) stop("Nenhum modelo de regime convergiu.")
+  tab <- do.call(rbind, lapply(fits, function(f) data.frame(model = f$model, breaks = f$breaks,
+    parameters = f$n_par, rss = f$rss, rmse = f$rmse, r_squared = f$r_squared,
+    AIC = f$aic, AICc = f$aicc, BIC = f$bic, converged = f$converged)))
+  best <- which.min(tab[[criterion]]); tab$selected <- seq_len(nrow(tab)) == best
+  fit <- fits[[best]]; fit$min_separation <- min_separation
+  list(table = tab, fit = fit)
+}
 
 .h_uniform <- function(x, tau, scale) ifelse(x < tau - scale, 0, ifelse(x > tau + scale, x - tau, (x - tau + scale)^2 / (4 * scale)))
 .softplus <- function(z) ifelse(z > 30, z, log1p(exp(z)))

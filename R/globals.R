@@ -10,4 +10,4 @@ utils::globalVariables(c(
   # time-series plots
   "area_x", "area_y", "estimate", "label", "dark", "residual", "theoretical", "fitted", "observed", "lower", "upper",
   "transition", "prediction", "label", "conf_low", "conf_high", "estimate", "lag",
-  "bound", "exceeds"))
+  "bound", "exceeds", "origin", "reliability", "horizon", "mae", "reference"))

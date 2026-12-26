@@ -102,3 +102,42 @@ projection$plot
 
 The projection assumes the current regime continues. Read it as a scenario,
 not as a prediction of future land use change.
+
+`projection$reliability` tells whether the series supports this scenario. There are
+three criteria: years observed after the last transition, how well the model covers
+the last five years when fitted without them, and the expected coverage of the
+interval.
+
+```{r echo=FALSE}
+cr <- projection$reliability$criteria
+tabela(data.frame(Criterion = c("Years in the last regime", "Last five years covered", "Expected coverage"),
+                  Value = c(num(cr$value[1], 0), paste0(num(100 * cr$value[2:3], 0), "%")),
+                  Minimum = c(num(cr$threshold[1], 0), paste0(num(100 * cr$threshold[2:3], 0), "%")), Met = ifelse(cr$met, "yes", "no"),
+                  check.names = FALSE), 2)
+```
+
+Result: **`r tolower(projection$reliability$label)`**. The absence of warnings does
+not guarantee the projection, because no criterion can anticipate a new transition.
+
+## Validating the projection {-}
+
+`series_validate()` measures the actual error. In the retrospective form, the model
+is selected and fitted only with the years up to each origin, and the projection is
+compared with the following years, already observed:
+
+```{r validation, fig.height=4.5}
+validation <- series_validate(series, 39, horizon = 5, language = "en")
+validation$plots$series
+```
+
+```{r include=FALSE}
+vo <- validation$overall
+```
+
+In `r vo$comparisons` comparisons, the 95% interval contained
+`r num(100 * vo$coverage, 0)`% of the observed areas, and the mean error was
+`r num(vo$relative_mae, 1)` times that of repeating the last area. When this number
+exceeds 1, the projection describes the trend but does not predict the area.
+
+When new maps are released, the same function checks a saved projection:
+`series_validate(projection, new_data = new_areas)`.

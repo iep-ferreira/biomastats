@@ -26,7 +26,7 @@ test_that("NAMESPACE exports exactly the public functions", {
     "load_local_rasters", "class_dictionary", "raster_catalog",
     # time series
     "land_time_series", "series_correlation", "series_fit_regime", "series_diagnostics",
-    "series_forecast",
+    "series_forecast", "series_validate",
     # external layers (OpenStreetMap through regional extracts, not Overpass)
     "layer_catalog", "load_lulc", "load_features", "load_physical", "feature_raster",
     "distance_to_nearest")
