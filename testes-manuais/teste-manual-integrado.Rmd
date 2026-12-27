@@ -123,7 +123,7 @@ ajuste$plot
 ajuste$interval_plot
 tabela(ajuste$change_points)
 comparacao <- etapa("Séries temporais", "series_fit_regime (auto)",
-                    series_fit_regime(series, principais[1], model = "auto", bootstrap = 0, build_plot = FALSE))
+                    series_fit_regime(series, principais[1], model = "auto", criterion = "AICc", bootstrap = 0, build_plot = FALSE))
 tabela(comparacao$model_table[order(comparacao$model_table$AICc), ], 3)
 ```
 
@@ -135,10 +135,10 @@ diagnostico$plots$qq
 diagnostico$plots$observed_fitted
 ```
 
-```{r projecao, fig.height=6}
+```{r adequacao}
 tabela(diagnostico$quality, 4)
-projecao <- etapa("Séries temporais", "series_forecast", series_forecast(ajuste, horizon = 5))
-projecao$plot
+adequacao <- etapa("Séries temporais", "series_adequacy", series_adequacy(ajuste))
+tabela(adequacao$criteria, 3)
 ```
 
 # Mudanças entre datas

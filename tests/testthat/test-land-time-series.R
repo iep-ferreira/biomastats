@@ -1,20 +1,3 @@
-series_fixture <- function(y, codes = 3, years = 1985:(1984 + length(y))) {
-  d <- data.frame(land_class = codes, year = years, area = y)
-  attr(d, "metadata") <- list(collection = 10, area_unit = "km2", years = years)
-  attr(d, "class_dictionary") <- .biomastats_dictionary(10, unique(codes))
-  d
-}
-
-# Several classes in one input: series_fixture_set("3" = y1, "15" = y2).
-series_fixture_set <- function(...) {
-  y <- list(...); codes <- as.numeric(names(y))
-  parts <- Map(series_fixture, y, codes)
-  d <- do.call(rbind, unname(parts))
-  attr(d, "metadata") <- attr(parts[[1]], "metadata")
-  attr(d, "class_dictionary") <- .biomastats_dictionary(10, codes)
-  d
-}
-
 test_that("preparation preserves the native dictionary and data contract", {
   x <- 0:19; d <- series_fixture_set("3" = 100 + x, "15" = 200 - x)
   out <- land_time_series(d)
@@ -51,12 +34,15 @@ test_that("continuous segmented and probabilistic bent-cable models recover a ch
   expect_s3_class(ggplot2::ggplot_build(probabilistic$plot), "ggplot_built")
 })
 
-test_that("multiple transitions are selected by information criterion with kernels and bands", {
+test_that("multiple transitions are selected with kernels and bands", {
   x <- 0:49
   h <- function(tau, s) s * log1p(exp((x - tau) / s))
   y <- 100 + x - 3 * h(15, 1.5) + 4 * h(32, 2) + .05 * sin(3 * x)
-  f <- series_fit_regime(series_fixture(y), 3, "prob_bent_logistic", max_breaks = 3, bootstrap = 25,
+  f <- series_fit_regime(series_fixture(y), 3, "prob_bent_logistic", max_breaks = 3, criterion = "AICc", bootstrap = 25,
                          bootstrap_type = "block", seed = 1)
+  tested <- series_fit_regime(series_fixture(y), 3, "prob_bent_logistic", bootstrap = 0, seed = 1, build_plot = FALSE)
+  expect_equal(tested$criterion, "test"); expect_equal(tested$bootstrap_type, "ar1"); expect_equal(tested$breaks, 2L)
+  expect_equal(tested$detection$supported, 2L); expect_equal(unique(tested$model_table$breaks), 2L)
   expect_equal(f$breaks, 2L)
   expect_equal(f$model_table$breaks[f$model_table$selected], 2L)
   expect_lt(max(abs(f$change_points$estimate - (1985 + c(15, 32)))), 1)
@@ -74,12 +60,10 @@ test_that("multiple transitions are selected by information criterion with kerne
   expect_equal(sum(auto$model_table$selected), 1L)
 })
 
-test_that("diagnostics and forecasts use one chosen fit without reselection", {
+test_that("diagnostics use one chosen fit without reselection", {
   x <- 0:24; obj <- land_time_series(series_fixture(50 + 1.5 * x + sin(x), 3), build_plot = FALSE)
-  fit <- series_fit_regime(obj, 3, model = "linear", bootstrap = 0); diag <- series_diagnostics(fit); pred <- series_forecast(fit, horizon = 4)
-  expect_equal(pred$model, "linear")
-  expect_equal(pred$projection$year, 2010:2013)
-  expect_true(all(pred$projection$upper > pred$projection$lower))
+  fit <- series_fit_regime(obj, 3, model = "linear", bootstrap = 0); diag <- series_diagnostics(fit)
+  expect_equal(diag$quality$model, "linear")
   expect_true(all(c("ljung_box_p_value", "rmse", "durbin_watson", "residual_acf1") %in% names(diag$quality)))
   for (p in diag$plots) expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
 })
@@ -99,7 +83,6 @@ test_that("dense curves and recovered threshold kernels agree with their models"
   expect_equal(c(u$transition_bands$lower, u$transition_bands$upper),
                u$fit$origin + u$fit$taus + c(-.8, .8) * u$fit$scales)
   expect_s3_class(ggplot2::ggplot_build(f$plot), "ggplot_built")
-  expect_s3_class(ggplot2::ggplot_build(series_forecast(f)$plot), "ggplot_built")
   expect_match(f$plot$labels$y, "\u00c1rea")
 })
 

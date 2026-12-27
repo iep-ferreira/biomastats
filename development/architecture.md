@@ -422,8 +422,10 @@ etapa. A API analítica é composta por objetos serializáveis e interoperáveis
   os dois últimos são bent-cables probabilísticos com limiar aleatório.
 - `series_diagnostics()` recebe o ajuste e concentra qualidade, ACF/PACF
   residual e Ljung--Box.
-- `series_forecast()` recebe o próprio ajuste, uma série por vez, sem promover
-  seleção automática de modelo durante a projeção.
+- `series_adequacy()` recebe o ajuste e indica se ele é válido: linearidade dos
+  regimes, sobreposição de transições, resíduos e valores discrepantes. A
+  inferência com autocorrelação fica em `R/series_inference.R`, compartilhada com
+  `series_fit_regime()`.
 
 Cada etapa devolve tabelas, metadados, dicionário e ggplots editáveis. Arquivos
 devem ser salvos pelo usuário a partir desses retornos, preservando a gramática
@@ -485,7 +487,9 @@ forma restrita aos arquivos alterados, evitando reformatar outras paginas.
 ### Regimes com múltiplas transições e correlação por objetivo
 
 - `series_fit_regime()` ajusta de 0 a `max_breaks` transições (padrão 3) e
-  seleciona por AICc/AIC/BIC; `breaks = k` fixa o número. Mínimos quadrados
+  usa o número sustentado por um teste por simulação com erros autocorrelacionados
+  (`criterion = "test"`, padrão), ou o de menor AICc/AIC/BIC; `breaks = k` fixa o
+  número. O bootstrap recomendado é `"ar1"`. Mínimos quadrados
   perfilados: coeficientes lineares exatos dados centros e escalas, refinados por
   L-BFGS-B a partir de uma grade, com separação mínima entre centros. Todos os
   candidatos ficam em `model_table`.
@@ -506,7 +510,7 @@ forma restrita aos arquivos alterados, evitando reformatar outras paginas.
   compartilhados por várias funções ficam em arquivos internos nomeados pelo
   tema (por exemplo, `R/series_presentation.R`). No módulo temporal:
   `land_time_series.R`, `series_correlation.R`, `series_fit_regime.R`,
-  `series_diagnostics.R` e `series_forecast.R`.
+  `series_diagnostics.R` e `series_adequacy.R`.
 - **Legendas sempre em pt e en.** Toda função que gera gráficos recebe
   `language = c("pt", "en")`, e todos os textos (eixos, legendas, subtítulos,
   notas) passam pelo seletor interno `.tr()`. Funções que recebem um objeto

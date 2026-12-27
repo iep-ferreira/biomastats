@@ -52,10 +52,9 @@ For full documentation, run `?function_name` in R.
 | `class_diversity()` | Richness, Shannon, Pielou, Simpson, Hill numbers and dominance per year | `get_area()` |
 | `land_time_series()` | Extracts the annual series of selected classes | `get_area()$time_series` |
 | `series_correlation()` | Association between series, corrected for autocorrelation and multiple testing | `land_time_series()` |
-| `series_fit_regime()` | Continuous regimes with one or more transitions and bootstrap intervals | `land_time_series()` |
+| `series_fit_regime()` | Continuous regimes, test for the number of changes and intervals of transitions and rates | `land_time_series()` |
 | `series_diagnostics()` | Residuals, autocorrelation and goodness of fit | `series_fit_regime()` |
-| `series_forecast()` | Projection of the fitted regime, with an interval and a reliability level | `series_fit_regime()` |
-| `series_validate()` | Comparison of projections with areas left out of the fit | `land_time_series()` or `series_forecast()` |
+| `series_adequacy()` | Validity of the fit: linearity, overlap, residuals and outliers | `series_fit_regime()` |
 
 ## Change, landscape and connectivity {-}
 

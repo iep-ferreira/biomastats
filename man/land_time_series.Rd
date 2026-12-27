@@ -28,6 +28,6 @@ metadata and \code{plot}. It has no fitted model and writes no files.
 \description{
 Creates a reusable analytical object from \code{\link[=get_area]{get_area()}}. It preserves the
 dictionary, units and metadata. Use \code{\link[=series_correlation]{series_correlation()}},
-\code{\link[=series_fit_regime]{series_fit_regime()}}, \code{\link[=series_diagnostics]{series_diagnostics()}} and \code{\link[=series_forecast]{series_forecast()}} for
+\code{\link[=series_fit_regime]{series_fit_regime()}}, \code{\link[=series_diagnostics]{series_diagnostics()}} and \code{\link[=series_adequacy]{series_adequacy()}} for
 separate analytical stages.
 }

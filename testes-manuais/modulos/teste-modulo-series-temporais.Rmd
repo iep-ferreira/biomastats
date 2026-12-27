@@ -49,7 +49,7 @@ serializável e com gráficos `ggplot2` editáveis:
 | Associação | `series_correlation()` | duas classes de livre escolha |
 | Ajuste de regime | `series_fit_regime()` | uma classe e um modelo |
 | Qualidade e resíduos | `series_diagnostics()` | o ajuste |
-| Projeção | `series_forecast()` | o mesmo ajuste, sem nova seleção |
+| Validade do ajuste | `series_adequacy()` | o mesmo ajuste |
 
 ```{r preparar, fig.height=5}
 fixture <- new.env(parent = emptyenv())
@@ -92,12 +92,13 @@ utils::head(correlacao$data)
 ```{r ajuste}
 ajuste <- series_fit_regime(series, series = 3, model = "prob_bent_logistic",
                             max_breaks = 3, bootstrap = 300, seed = 42)
-tabela(ajuste$model_table, digits = 4)
+tabela(ajuste$detection$table, digits = 4)
 ```
 
-Com `breaks = NULL` (padrão), a função compara de zero (tendência linear) a
-`max_breaks` transições pelo AICc, contando coeficientes, centros, escalas e
-variância. `breaks = k` fixa o número de transições.
+Com `breaks = NULL` (padrão), o número de transições é o sustentado por um teste que
+compara de zero (tendência linear) a `max_breaks` transições e considera a
+autocorrelação. `criterion = "AICc"` escolhe pelo critério de informação, contando
+coeficientes, centros, escalas e variância. `breaks = k` fixa o número.
 
 ## Curva ajustada, kernels recuperados e faixas de transição
 
@@ -119,16 +120,16 @@ tabela(ajuste$change_points, digits = 3)
 ajuste$interval_plot + ggplot2::labs(title = "Centros das transições e incerteza bootstrap")
 ```
 
-O IC percentil usa `r ajuste$change_points$bootstrap_n[1]` réplicas do bootstrap
-residual, condicionadas ao número de transições selecionado. Se os resíduos
-forem autocorrelacionados, use `bootstrap_type = "block"`.
+O IC percentil usa `r ajuste$change_points$bootstrap_n[1]` réplicas do bootstrap com
+erros autocorrelacionados (`bootstrap_type = "ar1"`, recomendado), condicionadas ao
+número de transições selecionado.
 `slope_before` e `slope_after` são as taxas (km²/ano) antes e depois de cada centro.
 
 ## Comparação entre famílias de modelos
 
 ```{r comparacao, fig.height=6}
 comparacao <- series_fit_regime(series, series = 3, model = "auto", max_breaks = 3,
-                                bootstrap = 0)
+                                criterion = "AICc", bootstrap = 0)
 tabela(comparacao$model_table[order(comparacao$model_table$AICc), ], digits = 4)
 uniforme <- series_fit_regime(series, series = 3, model = "prob_bent_uniform",
                               breaks = ajuste$breaks, bootstrap = 0)
@@ -161,18 +162,13 @@ Durbin–Watson próximo de 2, autocorrelação de primeira ordem pequena e
 Ljung–Box não significativo indicam ausência de dependência residual relevante.
 O gráfico `diagnostico$plots$reference` repete a curva ajustada para referência.
 
-# Projeção de uma série
+# Validade do ajuste
 
-```{r projecao, fig.height=7}
-projecao <- series_forecast(ajuste, horizon = 5)
-tabela(projecao$projection, digits = 4)
-projecao$plot + ggplot2::labs(title = "Projeção condicional da formação florestal")
+```{r adequacao}
+adequacao <- series_adequacy(ajuste)
+adequacao$message
+tabela(adequacao$criteria, digits = 3)
 ```
-
-`series_forecast()` estende o último regime do ajuste escolhido, uma série por
-vez, sem selecionar outro modelo. O intervalo é gaussiano condicional aos
-centros e escalas estimados; não inclui a incerteza das transições nem da escolha
-do modelo. Projeções negativas são sinalizadas, não truncadas.
 
 # Reutilização
 
@@ -180,7 +176,7 @@ do modelo. Projeções negativas são sinalizadas, não truncadas.
 saida <- file.path(execucao, "series-resultados")
 dir.create(saida, recursive = TRUE, showWarnings = FALSE)
 saveRDS(list(series = series, correlacao = correlacao, ajuste = ajuste,
-             diagnostico = diagnostico, projecao = projecao),
+             diagnostico = diagnostico, adequacao = adequacao),
         file.path(saida, "analise-series.rds"))
 utils::write.csv(ajuste$change_points, file.path(saida, "pontos-mudanca.csv"), row.names = FALSE)
 ggplot2::ggsave(file.path(saida, "ajuste.png"), ajuste$plot, width = 10, height = 7, dpi = 150, bg = "white")

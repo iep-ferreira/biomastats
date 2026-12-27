@@ -50,91 +50,67 @@ exige a perda de outra, o que favorece correlações negativas.
 
 ## Regimes e pontos de mudança {-}
 
-`series_fit_regime()` ajusta uma curva contínua com transições entre regimes. O
-modelo bent-cable probabilístico estima quando cada transição acontece e quanto
-tempo ela dura, com intervalos de confiança obtidos por bootstrap:
+`series_fit_regime()` descreve a série como regimes lineares ligados por
+transições. A função decide duas coisas, nesta ordem: quantas transições há, por um
+teste que considera a autocorrelação (`criterion = "test"`), e se elas são abruptas
+ou graduais, pelo AICc (`model = "auto"`). Os intervalos vêm de um bootstrap que
+também considera a autocorrelação (`bootstrap_type = "ar1"`, o recomendado). Esses
+são os padrões. Na formação florestal:
 
-```{r regime, fig.height=5.5}
-ajuste <- series_fit_regime(series, 39, model = "prob_bent_logistic",
-                            bootstrap = 200, seed = 1)
+```{r regime, fig.height=5}
+ajuste <- series_fit_regime(series, 3, bootstrap = 200, seed = 1)
 ajuste$plot
 ```
 
 ```{r echo=FALSE}
-pc <- ajuste$change_points
+pc <- ajuste$change_points; rg <- ajuste$regimes
 tabela(data.frame(Transição = pc$transition, Ano = pc$estimate, `IC 95% inferior` = pc$conf_low,
-                  `IC 95% superior` = pc$conf_high, `Taxa antes (km²/ano)` = pc$slope_before,
-                  `Taxa depois (km²/ano)` = pc$slope_after, check.names = FALSE), 2)
+                  `IC 95% superior` = pc$conf_high, `Duração (anos)` = pc$duration,
+                  `Mudança da taxa (km²/ano)` = pc$slope_change, check.names = FALSE), 2)
 ```
 
-A história da soja tem três transições, todas entre `r floor(min(pc$estimate))`
-e `r ceiling(max(pc$estimate))`: primeiro uma expansão rápida, de
-`r num(pc$slope_after[1], 1)` km² por ano, depois uma retração e, a partir de
-`r round(pc$estimate[3])`, um crescimento lento. Com `model = "auto"`, a função
-compara os modelos disponíveis pelo AICc e escolhe o mais adequado.
+O teste sustenta `r ajuste$breaks` transições. `regimes` traz a taxa média de cada
+período, com seu intervalo:
 
-## Diagnóstico e projeção {-}
+```{r taxas, fig.height=3.5}
+ajuste$rate_plot
+```
+
+```{r include=FALSE}
+i <- which.min(rg$mean_rate)
+```
+
+A perda se concentrou entre `r round(rg$start[i])` e `r round(rg$end[i])`, com
+`r num(-rg$mean_rate[i], 2)` km² por ano. Nos outros períodos, a taxa não se distingue
+de zero.
+
+A duração é a distância entre dois quantis do limiar aleatório da transição, por
+padrão 10% e 90%; `kernel_quantiles = c(.05, .95)` usa outros. Nas transições
+abruptas, como estas, ela é zero.
+
+## O ajuste é válido? {-}
+
+`series_adequacy()` verifica se os regimes são aproximadamente lineares, se as
+transições não se sobrepõem, se os resíduos se comportam bem e se há valores
+discrepantes:
+
+```{r validade}
+series_adequacy(ajuste)$message
+```
+
+Os anos citados se afastam da curva e merecem conferência no mapa. Já na soja, o
+resultado é outro:
+
+```{r validade-soja}
+soja <- series_fit_regime(series, 39, bootstrap = 200, seed = 1)
+series_adequacy(soja)$message
+```
+
+A área de soja sobe e desce várias vezes, e os desvios se prolongam por muitos anos.
+O teste não sustenta nenhuma transição, mas isso não significa que a soja tenha
+crescido de forma linear: a série não permite decidir. `series_diagnostics()` mostra
+os resíduos:
 
 ```{r diagnostico, fig.height=4}
-diagnostico <- series_diagnostics(ajuste)
-diagnostico$plots$acf
+series_diagnostics(soja)$plots$residuals
 ```
-
-```{r include=FALSE}
-q <- diagnostico$quality
-```
-
-O ajuste explica `r num(100 * q$r_squared, 0)`% da variação (R²), mas os
-resíduos são autocorrelacionados (Durbin-Watson = `r num(q$durbin_watson, 2)`;
-Ljung-Box, `r if (q$ljung_box_p_value < 0.001) "p < 0,001" else paste("p =", num(q$ljung_box_p_value, 3))`).
-Quando os resíduos dependem uns dos outros, os intervalos tendem a sair
-estreitos demais. Nesse caso, `bootstrap_type = "block"` reamostra blocos de
-anos consecutivos e produz intervalos mais realistas.
-
-Por fim, `series_forecast()` prolonga o último regime:
-
-```{r projecao, fig.height=4.5}
-projecao <- series_forecast(ajuste, horizon = 5)
-projecao$plot
-```
-
-A projeção supõe que o regime atual continue. Ela deve ser lida como um
-cenário, e não como uma previsão de mudanças futuras no uso da terra.
-
-`projecao$reliability` diz se a série sustenta esse cenário. São três critérios:
-anos observados depois da última transição, acerto do modelo nos últimos cinco
-anos quando ajustado sem eles e cobertura esperada do intervalo.
-
-```{r echo=FALSE}
-cr <- projecao$reliability$criteria
-tabela(data.frame(Critério = c("Anos no último regime", "Acerto nos últimos cinco anos", "Cobertura esperada"),
-                  Valor = c(num(cr$value[1], 0), paste0(num(100 * cr$value[2:3], 0), "%")),
-                  Mínimo = c(num(cr$threshold[1], 0), paste0(num(100 * cr$threshold[2:3], 0), "%")), Atendido = ifelse(cr$met, "sim", "não"),
-                  check.names = FALSE), 2)
-```
-
-Resultado: **`r tolower(projecao$reliability$label)`**. A ausência de alerta não
-garante a projeção, pois nenhum critério antecipa uma nova transição.
-
-## Validação da projeção {-}
-
-`series_validate()` mede o erro real. Na forma retrospectiva, o modelo é escolhido
-e ajustado só com os anos até cada origem, e a projeção é comparada com os anos
-seguintes, já observados:
-
-```{r validacao, fig.height=4.5}
-validacao <- series_validate(series, 39, horizon = 5)
-validacao$plots$series
-```
-
-```{r include=FALSE}
-vo <- validacao$overall
-```
-
-Em `r vo$comparisons` comparações, o intervalo de 95% conteve
-`r num(100 * vo$coverage, 0)`% das áreas observadas, e o erro médio foi
-`r num(vo$relative_mae, 1)` vezes o de repetir a última área. Quando esse número
-passa de 1, a projeção serve para descrever a tendência, e não para prever a área.
-
-Quando saírem mapas novos, a mesma função confere uma projeção guardada:
-`series_validate(projecao, new_data = areas_novas)`.

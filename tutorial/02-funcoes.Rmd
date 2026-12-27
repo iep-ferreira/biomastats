@@ -51,10 +51,9 @@ Para a documentação completa, use `?nome_da_função` no R.
 | `class_diversity()` | Riqueza, Shannon, Pielou, Simpson, números de Hill e dominância por ano | `get_area()` |
 | `land_time_series()` | Separa as séries anuais das classes escolhidas | `get_area()$time_series` |
 | `series_correlation()` | Associação entre séries, com correção para autocorrelação e testes múltiplos | `land_time_series()` |
-| `series_fit_regime()` | Regimes contínuos com uma ou mais transições e intervalos bootstrap | `land_time_series()` |
+| `series_fit_regime()` | Regimes contínuos, teste do número de mudanças e intervalos das transições e das taxas | `land_time_series()` |
 | `series_diagnostics()` | Resíduos, autocorrelação e qualidade do ajuste | `series_fit_regime()` |
-| `series_forecast()` | Projeção do regime ajustado, com intervalo e nível de confiabilidade | `series_fit_regime()` |
-| `series_validate()` | Comparação das projeções com áreas que não entraram no ajuste | `land_time_series()` ou `series_forecast()` |
+| `series_adequacy()` | Validade do ajuste: linearidade, sobreposição, resíduos e valores discrepantes | `series_fit_regime()` |
 
 ## Mudanças, paisagem e conectividade {-}
 

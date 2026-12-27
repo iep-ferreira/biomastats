@@ -71,7 +71,7 @@ as funções analíticas sobre os dados de exemplo da Lagoa do Sino em ~45 s.
 | 5 | Exportação e leitura de objetos | `save`/`load` | manter o fluxo atual, agora executado com `mapa_exemplo.Rdata` |
 | 6 | Áreas e mapas | `get_area`, `land_vis`, `land_dist` | manter, com o RDS |
 | 7 | Diversidade e entropia | `class_diversity` | novo (teste integrado) |
-| 8 | Séries temporais | `land_time_series`, `series_correlation`, `series_fit_regime`, `series_diagnostics`, `series_forecast` | novo |
+| 8 | Séries temporais | `land_time_series`, `series_correlation`, `series_fit_regime`, `series_diagnostics`, `series_adequacy` | novo |
 | 9 | Mudanças entre datas | `land_change` | novo |
 | 10 | Adjacências entre classes | `land_to_graph` | novo |
 | 11 | Métricas da paisagem e reclassificação | `biomastats_metrics`, `lulc_metrics`, `reclass_map`, `dict_build` | atualizar (sem `zone`/`hemisphere`) |
