@@ -66,12 +66,29 @@ test_that("the detection test finds the number of changes and can drive the sele
 })
 
 test_that("number and nature of the changes are both chosen by default", {
-  fit <- function(y) series_fit_regime(series_fixture(y), 3, bootstrap = 0, seed = 1, build_plot = FALSE)
+  fit <- function(y, ...) series_fit_regime(series_fixture(y), 3, bootstrap = 0, seed = 1, build_plot = FALSE, ...)
   abrupt <- fit(broken_series()); gradual <- fit(broken_series(scale = 3))
   expect_equal(abrupt$criterion, "test"); expect_equal(c(abrupt$breaks, gradual$breaks), c(2L, 2L))
   expect_equal(abrupt$change_points$nature, rep("abrupt", 2)); expect_equal(gradual$change_points$nature, rep("gradual", 2))
   expect_setequal(abrupt$model_table$model, c("segmented", "bent_cable", "prob_bent_uniform", "prob_bent_logistic"))
   expect_equal(unique(abrupt$model_table$breaks), abrupt$detection$supported)
+  # every gradual change has its threshold kernel, and the duration comes from it
+  t <- 0:39; set.seed(6); quadratic <- fit(200 + .5 * t + 4 * .h_uniform(t, 20, 6) + rnorm(40, sd = .3), breaks = 1)
+  expect_equal(quadratic$model, "bent_cable"); s <- quadratic$change_points$scale
+  expect_equal(max(quadratic$kernels$density), 1 / (2 * s)); expect_equal(range(quadratic$kernels$year[quadratic$kernels$density > 0]), quadratic$change_points$estimate + c(-s, s))
+  for (f in list(gradual, quadratic)) for (j in seq_len(f$breaks)) {
+    k <- f$kernels[f$kernels$transition == j, ]; k <- k[!duplicated(k$cdf), ]
+    expect_equal(diff(stats::approx(k$cdf, k$year, c(.1, .9))$y), f$change_points$duration[j], tolerance = .01)
+  }
+})
+
+test_that("short series are tested only for the changes they can hold", {
+  years <- function(n) { t <- seq_len(n) - 1; set.seed(1); 100 + 20 * pmax(0, t - 2) - 40 * pmax(0, t - 5) + (n > 8) * 40 * pmax(0, t - 8) + rnorm(n, sd = .05) }
+  for (n in c(8, 11)) {
+    f <- series_fit_regime(series_fixture(years(n)), 3, bootstrap = 0, seed = 1, build_plot = FALSE)
+    expect_equal(f$breaks, f$detection$supported); expect_lt((f$breaks - 1) * 3, n - 5)
+  }
+  expect_error(series_fit_regime(series_fixture(years(11)), 3, min_separation = -1), "min_separation")
 })
 
 test_that("equivalent overlapping transitions are reported as separate ones", {

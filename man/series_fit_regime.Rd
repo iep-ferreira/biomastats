@@ -79,7 +79,7 @@ and end of the transition as threshold quantiles, their distance \code{duration}
 \code{nature}, slopes before and after and slope change, with intervals; the nature
 is \code{"abrupt"} when the duration is shorter than two years, which annual maps do
 not resolve),
-\code{regimes} (slope and mean observed rate of each regime, with intervals),
+\code{regimes} (slope and mean rate of the fitted curve in each regime, with intervals),
 \code{detection} (test of k against more changes, allowing for serial correlation),
 \code{autocorrelation} (estimated correlation, its upper 80 percent limit and the
 error standard deviation; the limit is used in the detection test and in the
@@ -102,8 +102,8 @@ Fits one selected series at a time. \code{segmented} is a continuous broken-stic
 \code{bent_cable} is the quadratic bent-cable of Chiu and Lockhart;
 \code{prob_bent_uniform} and \code{prob_bent_logistic} are expected bent-cables with
 uniform (U-BC) and logistic (L-BC) random thresholds (Ferreira and Zocchi,
-2020). The quadratic bent-cable and U-BC share the same mean function; U-BC
-additionally reports the recovered threshold kernel.
+2020). The quadratic bent-cable and U-BC are the same model: both report
+the uniform kernel, constant between \code{tau - scale} and \code{tau + scale}.
 }
 \details{
 By default two questions are answered in sequence. First, how many changes the

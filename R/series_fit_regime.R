@@ -4,8 +4,8 @@
 #' `bent_cable` is the quadratic bent-cable of Chiu and Lockhart;
 #' `prob_bent_uniform` and `prob_bent_logistic` are expected bent-cables with
 #' uniform (U-BC) and logistic (L-BC) random thresholds (Ferreira and Zocchi,
-#' 2020). The quadratic bent-cable and U-BC share the same mean function; U-BC
-#' additionally reports the recovered threshold kernel.
+#' 2020). The quadratic bent-cable and U-BC are the same model: both report
+#' the uniform kernel, constant between `tau - scale` and `tau + scale`.
 #'
 #' By default two questions are answered in sequence. First, how many changes the
 #' series has, by a test that allows for serial correlation (`criterion`). Then,
@@ -50,7 +50,7 @@
 #' `nature`, slopes before and after and slope change, with intervals; the nature
 #' is `"abrupt"` when the duration is shorter than two years, which annual maps do
 #' not resolve),
-#' `regimes` (slope and mean observed rate of each regime, with intervals),
+#' `regimes` (slope and mean rate of the fitted curve in each regime, with intervals),
 #' `detection` (test of k against more changes, allowing for serial correlation),
 #' `autocorrelation` (estimated correlation, its upper 80 percent limit and the
 #' error standard deviation; the limit is used in the detection test and in the
@@ -85,6 +85,7 @@ series_fit_regime <- function(object, series,
   if (!is.null(rho) && (!is.numeric(rho) || length(rho) != 1L || !is.finite(rho) || rho < 0 || rho >= 1)) stop("rho deve ser NULL ou um n\u00famero de 0 a menos de 1.")
   if (!is.null(breaks) && (!is.numeric(breaks) || length(breaks) != 1L || breaks < 0)) stop("breaks deve ser NULL ou inteiro n\u00e3o negativo.")
   if (!is.numeric(max_breaks) || length(max_breaks) != 1L || max_breaks < 0) stop("max_breaks deve ser inteiro n\u00e3o negativo.")
+  if (!is.numeric(min_separation) || length(min_separation) != 1L || !is.finite(min_separation) || min_separation < 0) stop("min_separation deve ser um n\u00famero n\u00e3o negativo.")
   obj <- .as_series_object(object)
   d <- .series_one(obj, series); d <- d[is.finite(d$area), ]
   if (nrow(d) < 6) stop("A s\u00e9rie precisa de pelo menos seis observa\u00e7\u00f5es completas.")

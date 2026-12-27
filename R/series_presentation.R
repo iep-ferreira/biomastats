@@ -69,7 +69,9 @@
   out$transition_bands <- if (nrow(cp) && .regime_has_scale(f$model))
     data.frame(transition = cp$transition, lower = cp$band_low, upper = cp$band_high) else
     data.frame(transition = integer(), lower = numeric(), upper = numeric())
-  if (f$model %in% c("prob_bent_uniform", "prob_bent_logistic")) {
+  # The slope of the ramp is the CDF of the threshold (Ferreira and Zocchi, 2020, Eq. 12):
+  # the quadratic bent-cable has a uniform one, like U-BC.
+  if (.regime_has_scale(f$model)) {
     logistic <- f$model == "prob_bent_logistic"
     span <- range(out$fitted$year)
     out$kernels <- do.call(rbind, lapply(seq_len(f$breaks), function(j) {

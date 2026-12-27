@@ -78,7 +78,8 @@
 .change_grid <- function(t, k_max, min_sep, edge = 2, scales = c(0, 2, 5)) {
   Q <- qr(cbind(1, t)); g <- seq(min(t) + edge, max(t) - edge, by = 1)
   index <- lapply(seq_len(k_max), function(k) {
-    if (length(g) < k || length(t) < k + 5) return(NULL)
+    # same limit as .fit_regime_k(): a supported number of changes can always be fitted
+    if (length(g) < k || length(t) < k + 5 || diff(range(t)) - 2 * edge <= (k - 1) * min_sep) return(NULL)
     I <- if (k == 1) matrix(seq_along(g), 1) else utils::combn(length(g), k)
     for (j in seq_len(k - 1)) I <- I[, g[I[j + 1, ]] - g[I[j, ]] >= min_sep - 1e-9, drop = FALSE]
     if (ncol(I)) I
