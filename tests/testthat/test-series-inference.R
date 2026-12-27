@@ -78,7 +78,7 @@ test_that("number and nature of the changes are both chosen by default", {
   expect_equal(max(quadratic$kernels$density), 1 / (2 * s)); expect_equal(range(quadratic$kernels$year[quadratic$kernels$density > 0]), quadratic$change_points$estimate + c(-s, s))
   for (f in list(gradual, quadratic)) for (j in seq_len(f$breaks)) {
     k <- f$kernels[f$kernels$transition == j, ]; k <- k[!duplicated(k$cdf), ]
-    expect_equal(diff(stats::approx(k$cdf, k$year, c(.1, .9))$y), f$change_points$duration[j], tolerance = .01)
+    expect_equal(diff(stats::approx(k$cdf, k$year, c(.05, .95))$y), f$change_points$duration[j], tolerance = .01)
   }
 })
 
@@ -128,13 +128,13 @@ test_that("fits are reproducible, leave the generator untouched and validate rho
 test_that("the duration is the distance between the chosen threshold quantiles", {
   d <- series_fixture(broken_series(scale = 2))
   fit <- function(...) series_fit_regime(d, 3, "prob_bent_logistic", breaks = 2, bootstrap = 40, seed = 1, build_plot = FALSE, ...)
-  a <- fit(); b <- fit(kernel_quantiles = c(.05, .95))
+  a <- fit(kernel_quantiles = c(.1, .9)); b <- fit()
   expect_equal(a$change_points$duration, 2 * stats::qlogis(.9) * a$change_points$scale)
   expect_equal(b$change_points$duration, 2 * stats::qlogis(.95) * b$change_points$scale)
   expect_equal(a$change_points$estimate, b$change_points$estimate)
   expect_equal(b$change_points$duration_low / a$change_points$duration_low, rep(stats::qlogis(.95) / stats::qlogis(.9), 2))
   u <- series_fit_regime(d, 3, "bent_cable", breaks = 2, bootstrap = 0, build_plot = FALSE)$change_points
-  expect_equal(u$duration, 1.6 * u$scale)
+  expect_equal(u$duration, 1.8 * u$scale)
   abrupt <- series_fit_regime(d, 3, "segmented", breaks = 2, bootstrap = 25, seed = 1, build_plot = FALSE)$change_points
   expect_equal(abrupt$duration, c(0, 0)); expect_equal(abrupt$nature, rep("abrupt", 2))
   expect_error(fit(kernel_quantiles = c(.9, .1)), "kernel_quantiles")

@@ -34,12 +34,15 @@
 * `series_fit_regime()` ganha inferência sobre as mudanças. `detection` testa o número
   de transições, abruptas ou graduais, considerando a autocorrelação. `change_points`
   traz também o início, o fim e a duração de cada transição (distância entre os
-  quantis de `kernel_quantiles` do limiar aleatório, por padrão 10% e 90%), a sua
+  quantis de `kernel_quantiles` do limiar aleatório, por padrão 5% e 95%), a sua
   natureza (abrupta ou gradual) e a mudança de inclinação, com intervalos.
   `regimes` traz a inclinação e a taxa média de cada regime, e `rate_plot` as mostra.
   `rho` fixa a autocorrelação em análises de sensibilidade.
 * O kernel do limiar passa a ser desenhado também para o `bent_cable` quadrático, que
   corresponde a um limiar uniforme (Ferreira e Zocchi, 2020).
+* **Mudança de comportamento.** A faixa de transição do gráfico e de `transition_bands`
+  passa a ir de 5% a 95% do limiar (antes, de 10% a 90%). A curva ajustada não muda.
+  `kernel_quantiles = c(.10, .90)` recupera a faixa anterior.
 * **Mudança de comportamento.** O padrão de `series_fit_regime()` passa a ser
   `criterion = "test"` e `model = "auto"` (antes, `"AICc"` e `"segmented"`): o teste
   define o número de transições e, em seguida, o AICc escolhe a natureza, abrupta ou

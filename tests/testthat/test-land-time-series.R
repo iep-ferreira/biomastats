@@ -78,10 +78,10 @@ test_that("dense curves and recovered threshold kernels agree with their models"
   expect_equal(f$curve$fitted, as.numeric(.regime_design(f$curve$year, f$fit) %*% f$fit$coef))
   expect_equal(f$fitted$fitted, f$curve$fitted[match(f$fitted$year, f$curve$year)])
   expect_equal(f$kernels$density, stats::dlogis(f$kernels$year, tau, s))
-  expect_equal(stats::plogis(c(f$transition_bands$lower, f$transition_bands$upper), tau, s), c(.1, .9))
+  expect_equal(stats::plogis(c(f$transition_bands$lower, f$transition_bands$upper), tau, s), c(.05, .95))
   u <- series_fit_regime(series_fixture(y), 3, "prob_bent_uniform", breaks = 1, bootstrap = 0)
   expect_equal(c(u$transition_bands$lower, u$transition_bands$upper),
-               u$fit$origin + u$fit$taus + c(-.8, .8) * u$fit$scales)
+               u$fit$origin + u$fit$taus + c(-.9, .9) * u$fit$scales)
   expect_s3_class(ggplot2::ggplot_build(f$plot), "ggplot_built")
   expect_match(f$plot$labels$y, "\u00c1rea")
 })

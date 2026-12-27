@@ -17,7 +17,7 @@ series_fit_regime(
   bootstrap_type = c("ar1", "residual", "block"),
   rho = NULL,
   level = 0.95,
-  kernel_quantiles = c(0.1, 0.9),
+  kernel_quantiles = c(0.05, 0.95),
   seed = NULL,
   language = c("pt", "en"),
   build_plot = TRUE
@@ -62,7 +62,7 @@ when the series is autocorrelated.}
 \item{level}{Confidence level of the intervals.}
 
 \item{kernel_quantiles}{Two quantiles of the random threshold that delimit a
-gradual transition, such as \code{c(.10, .90)} (default) or \code{c(.05, .95)}. Their
+gradual transition, such as \code{c(.05, .95)} (default) or \code{c(.10, .90)}. Their
 distance is its duration.}
 
 \item{seed}{Optional reproducibility seed.}

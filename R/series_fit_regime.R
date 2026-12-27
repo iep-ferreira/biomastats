@@ -38,7 +38,7 @@
 #'   (default) estimates it from the series; a value allows sensitivity analysis.
 #' @param level Confidence level of the intervals.
 #' @param kernel_quantiles Two quantiles of the random threshold that delimit a
-#'   gradual transition, such as `c(.10, .90)` (default) or `c(.05, .95)`. Their
+#'   gradual transition, such as `c(.05, .95)` (default) or `c(.10, .90)`. Their
 #'   distance is its duration.
 #' @param seed Optional reproducibility seed.
 #' @param language Plot labels, `"pt"` or `"en"`.
@@ -74,7 +74,7 @@ series_fit_regime <- function(object, series,
                               breaks = NULL, max_breaks = 3L, criterion = c("test", "AICc", "AIC", "BIC"),
                               min_separation = 3, bootstrap = 200L,
                               bootstrap_type = c("ar1", "residual", "block"), rho = NULL, level = .95,
-                              kernel_quantiles = c(.10, .90), seed = NULL,
+                              kernel_quantiles = c(.05, .95), seed = NULL,
                               language = c("pt", "en"), build_plot = TRUE) {
   model <- match.arg(model); criterion <- match.arg(criterion)
   bootstrap_type <- match.arg(bootstrap_type); language <- match.arg(language)
@@ -358,6 +358,7 @@ series_fit_regime <- function(object, series,
              slope = unname(fit$coef[2] + c(0, cumsum(fit$coef[-(1:2)]))), mean_rate = diff(f) / diff(limits))
 }
 
+# Fits saved by releases without `kernel_quantiles` carry 10%-90% bands.
 .transition_band <- function(fit) {
   if (!.regime_has_scale(fit$model)) return(cbind(fit$taus, fit$taus))
   model <- if (fit$model == "bent_cable") "prob_bent_uniform" else fit$model; q <- fit$kernel_quantiles %||% c(.1, .9)
