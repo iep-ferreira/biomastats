@@ -87,7 +87,7 @@ The loss was concentrated between `r round(rg$start[i])` and `r round(rg$end[i])
 from zero.
 
 The duration is the distance between two quantiles of the random threshold of the
-transition, 10% and 90% by default; `kernel_quantiles = c(.05, .95)` uses others. In
+transition, 5% and 95% by default; `kernel_quantiles = c(.10, .90)` uses others. In
 abrupt transitions such as these, it is zero.
 
 ## Is the fit valid? {-}

@@ -141,19 +141,40 @@ residuals of a trend, and corrects the p-value for autocorrelation:</p>
 <div class="inline-figure"><img src="biomastats-book_files/figure-html/correlation-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <p>On annual differences, the correlation between soybean and pasture is
 r = -0.12 (p = 0.46; corrected p =
-0.52). In other words, the replacement of one class by the
-other is clear in the levels, over several years, but their year-to-year
-changes do not move together.</p>
+0.52). In other words, in this 12.5 km² hexagon the
+replacement of one class by the other shows in the levels, over several years,
+but there is no evidence of a linear association between their year-to-year
+changes. The result holds for this area: in another study area, such as the farm
+alone, the association may differ.</p>
+<p>When many classes are compared, some pairs look associated by chance. Without
+chosen classes, the function tests all pairs and adjusts the p-values for
+multiple testing with the Holm method (<code>p_adjust = "holm"</code>), which does not
+require independent tests:</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pairs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_correlation.html">series_correlation</a></span><span class="op">(</span><span class="va">series</span>, transformation <span class="op">=</span> <span class="st">"difference"</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
+<span><span class="va">pairs</span><span class="op">$</span><span class="va">association</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"series_x"</span>, <span class="st">"series_y"</span>, <span class="st">"estimate"</span>, <span class="st">"p_serial"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<pre><code>  series_x series_y   estimate    p_serial p_adjusted
+1        3       15  0.4780183 0.009811392 0.02943418
+2        3       39  0.2655891 0.140210963 0.28042193
+3       15       39 -0.1213926 0.521205128 0.52120513</code></pre>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pairs</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">matrix</span></span></code></pre></div>
+<div class="inline-figure"><img src="biomastats-book_files/figure-html/correlation-pairs-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
+<p>The adjustment only considers the pairs in the same call. Nor does it correct an
+effect specific to these data: because the total area is constant, one class can
+only gain what another loses, which favours negative correlations.</p>
 </div>
 <div id="regimes-and-change-points" class="section level2 unnumbered">
 <h2>Regimes and change points<a class="anchor" aria-label="anchor" href="#regimes-and-change-points"><i class="fas fa-link"></i></a>
 </h2>
-<p><code><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime()</a></code> fits a continuous curve with transitions between regimes.
-The probabilistic bent-cable model estimates when each transition happens and
-how long it lasts, with bootstrap confidence intervals:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime</a></span><span class="op">(</span><span class="va">series</span>, <span class="fl">39</span>, model <span class="op">=</span> <span class="st">"prob_bent_logistic"</span>,</span>
-<span>                         bootstrap <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
+<p><code><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime()</a></code> describes the series as linear regimes joined by transitions.
+The function decides two things, in this order: how many transitions there are, by a
+test that allows for serial correlation (<code>criterion = "test"</code>), and whether they are
+abrupt or gradual, by AICc (<code>model = "auto"</code>). The intervals come from a bootstrap
+that also allows for serial correlation (<code>bootstrap_type = "ar1"</code>, the recommended
+one). These are the defaults. For forest formation:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime</a></span><span class="op">(</span><span class="va">series</span>, <span class="fl">3</span>, bootstrap <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
 <span><span class="va">fit</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-book_files/figure-html/regime-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <div class="inline-table"><table class="table table-sm">
@@ -162,70 +183,69 @@ how long it lasts, with bootstrap confidence intervals:</p>
 <col width="9%">
 <col width="15%">
 <col width="15%">
-<col width="24%">
-<col width="23%">
+<col width="19%">
+<col width="27%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">Transition</th>
 <th align="right">Year</th>
 <th align="right">95% CI lower</th>
 <th align="right">95% CI upper</th>
-<th align="right">Rate before (km²/yr)</th>
-<th align="right">Rate after (km²/yr)</th>
+<th align="right">Duration (years)</th>
+<th align="right">Change of rate (km²/yr)</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="right">1</td>
-<td align="right">2000.08</td>
-<td align="right">1999.48</td>
-<td align="right">2000.62</td>
-<td align="right">0.10</td>
-<td align="right">3.59</td>
+<td align="right">1995.65</td>
+<td align="right">1995.14</td>
+<td align="right">1996.12</td>
+<td align="right">0</td>
+<td align="right">-0.19</td>
 </tr>
 <tr class="even">
 <td align="right">2</td>
-<td align="right">2003.11</td>
-<td align="right">2002.61</td>
-<td align="right">2003.96</td>
-<td align="right">3.59</td>
-<td align="right">-2.97</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="right">2006.35</td>
-<td align="right">2005.78</td>
-<td align="right">2007.91</td>
-<td align="right">-2.97</td>
-<td align="right">0.34</td>
+<td align="right">2000.00</td>
+<td align="right">1999.47</td>
+<td align="right">2000.64</td>
+<td align="right">0</td>
+<td align="right">0.19</td>
 </tr>
 </tbody>
 </table></div>
-<p>The soybean story has three transitions, all between 2000
-and 2007: first a rapid expansion of
-3.6 km² per year, then a contraction and, from
-2006 on, slow growth. With <code>model = "auto"</code>, the function
-compares the available models by AICc and picks the most suitable one.</p>
+<p>The test supports 2 transitions. <code>regimes</code> gives the mean rate of each
+period, with its interval:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit</span><span class="op">$</span><span class="va">rate_plot</span></span></code></pre></div>
+<div class="inline-figure"><img src="biomastats-book_files/figure-html/rates-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
+<p>The loss was concentrated between 1996 and 2000, at
+0.19 km² per year. In the other periods, the rate does not differ
+from zero.</p>
+<p>The duration is the distance between two quantiles of the random threshold of the
+transition, 5% and 95% by default; <code>kernel_quantiles = c(.10, .90)</code> uses others. In
+abrupt transitions such as these, it is zero.</p>
 </div>
-<div id="diagnostics-and-projection" class="section level2 unnumbered">
-<h2>Diagnostics and projection<a class="anchor" aria-label="anchor" href="#diagnostics-and-projection"><i class="fas fa-link"></i></a>
+<div id="is-the-fit-valid" class="section level2 unnumbered">
+<h2>Is the fit valid?<a class="anchor" aria-label="anchor" href="#is-the-fit-valid"><i class="fas fa-link"></i></a>
 </h2>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">diagnostics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_diagnostics.html">series_diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="va">diagnostics</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">acf</span></span></code></pre></div>
+<p><code><a href="https://rdrr.io/pkg/biomastats/man/series_adequacy.html">series_adequacy()</a></code> checks whether the regimes are close to linear, the transitions
+do not overlap, the residuals behave well and there are no outliers:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_adequacy.html">series_adequacy</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">$</span><span class="va">message</span></span></code></pre></div>
+<pre><code>[1] "Interpret the fit with caution: there are outliers (1997, 1998). Short regimes were not tested for linearity."</code></pre>
+<p>The years listed depart from the curve and are worth checking on the map. For
+soybean, the result is different:</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">soybean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime</a></span><span class="op">(</span><span class="va">series</span>, <span class="fl">39</span>, bootstrap <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_adequacy.html">series_adequacy</a></span><span class="op">(</span><span class="va">soybean</span><span class="op">)</span><span class="op">$</span><span class="va">message</span></span></code></pre></div>
+<pre><code>[1] "Fit not valid: the serial correlation is too high to tell changes and errors apart; there are outliers (2002, 2006, 2017)."</code></pre>
+<p>The soybean area rises and falls several times, and the departures last for many
+years. The test supports no transition, but this does not mean that soybean grew
+linearly: the series does not allow a decision. <code><a href="https://rdrr.io/pkg/biomastats/man/series_diagnostics.html">series_diagnostics()</a></code> shows the
+residuals:</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_diagnostics.html">series_diagnostics</a></span><span class="op">(</span><span class="va">soybean</span><span class="op">)</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">residuals</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-book_files/figure-html/diagnostics-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
-<p>The fit explains 98% of the variation (R²), but the
-residuals are autocorrelated (Durbin-Watson = 1.03;
-Ljung-Box, p &lt; 0.001).
-When residuals depend on each other, intervals tend to come out too narrow. In
-that case, <code>bootstrap_type = "block"</code> resamples blocks of consecutive years and
-produces more realistic intervals.</p>
-<p>Finally, <code><a href="https://rdrr.io/pkg/biomastats/man/series_forecast.html">series_forecast()</a></code> extends the last regime:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">projection</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_forecast.html">series_forecast</a></span><span class="op">(</span><span class="va">fit</span>, horizon <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">projection</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
-<div class="inline-figure"><img src="biomastats-book_files/figure-html/projection-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
-<p>The projection assumes the current regime continues. Read it as a scenario,
-not as a prediction of future land use change.</p>
 
 </div>
 </div>
@@ -238,7 +258,7 @@ not as a prediction of future land use change.</p>
 <li><a class="nav-link" href="#lagoa-time-series"><span class="header-section-number">7</span> Time series</a></li>
 <li><a class="nav-link" href="#association-between-two-series">Association between two series</a></li>
 <li><a class="nav-link" href="#regimes-and-change-points">Regimes and change points</a></li>
-<li><a class="nav-link" href="#diagnostics-and-projection">Diagnostics and projection</a></li>
+<li><a class="nav-link" href="#is-the-fit-valid">Is the fit valid?</a></li>
 </ul>
 
       <div class="book-extra">
@@ -256,7 +276,7 @@ not as a prediction of future land use change.</p>
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-10-29.</p>
+    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-12-28.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

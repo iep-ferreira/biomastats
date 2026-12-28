@@ -130,12 +130,12 @@ stored with the book.</p>
 well as soil properties from SoilGrids (clay, sand, silt, carbon, pH and
 others), already resampled to the map grid. On slow connections, it is worth
 raising the time limit, which defaults to 5 seconds:</p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">terrain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/load_physical.html">load_physical</a></span><span class="op">(</span><span class="va">maps</span>, layers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"elevation"</span>, <span class="st">"slope"</span><span class="op">)</span>, timeout <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>                         language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
 <span><span class="va">terrain</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">elevation</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-68"></span>
+<span style="display:block;" id="fig:unnamed-chunk-69"></span>
 <img src="../imagens/en-lagoa-elevation.png" alt="Elevation (Copernicus DEM, 30 m) on the Lagoa do Sino map grid." width="100%"><p class="caption">
 Figure 14.1: Elevation (Copernicus DEM, 30 m) on the Lagoa do Sino map grid.
 </p>
@@ -143,13 +143,13 @@ Figure 14.1: Elevation (Copernicus DEM, 30 m) on the Lagoa do Sino map grid.
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/load_features.html">load_features()</a></code> retrieves features from Overture Maps or from regional
 OpenStreetMap extracts, and <code><a href="https://rdrr.io/pkg/biomastats/man/feature_raster.html">feature_raster()</a></code> turns them into surfaces on the
 analysis grid: distance, count, length, coverage or density.</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">roads</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/load_features.html">load_features</a></span><span class="op">(</span><span class="va">maps</span>, <span class="st">"roads"</span>, source <span class="op">=</span> <span class="st">"overture"</span><span class="op">)</span></span>
 <span><span class="va">distance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/feature_raster.html">feature_raster</a></span><span class="op">(</span><span class="va">roads</span>, <span class="va">maps</span>, feature <span class="op">=</span> <span class="st">"roads"</span>, metrics <span class="op">=</span> <span class="st">"distance"</span>,</span>
 <span>                           language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
 <span><span class="va">distance</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">distance</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-70"></span>
+<span style="display:block;" id="fig:unnamed-chunk-71"></span>
 <img src="../imagens/en-lagoa-road-distance.png" alt="Distance to the nearest road (Overture Maps) at Lagoa do Sino." width="100%"><p class="caption">
 Figure 14.2: Distance to the nearest road (Overture Maps) at Lagoa do Sino.
 </p>
@@ -157,7 +157,7 @@ Figure 14.2: Distance to the nearest road (Overture Maps) at Lagoa do Sino.
 <p>For field points, <code><a href="https://rdrr.io/pkg/biomastats/man/distance_to_nearest.html">distance_to_nearest()</a></code> measures the geodesic distance to the
 nearest feature or land use class. When the target is a class from the maps
 themselves, no internet connection is needed:</p>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">points</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">48.529</span>, <span class="op">-</span><span class="fl">48.515</span><span class="op">)</span>, lat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">23.605</span>, <span class="op">-</span><span class="fl">23.590</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">to_forest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/distance_to_nearest.html">distance_to_nearest</a></span><span class="op">(</span><span class="va">points</span>, <span class="va">maps</span>, classes <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <p>The centre of the campus is 327 m from the
@@ -172,12 +172,12 @@ features from <code><a href="https://rdrr.io/pkg/biomastats/man/load_features.ht
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/load_lulc.html">load_lulc()</a></code> reads ESA WorldCover (10 m, 2020 and 2021) anywhere in the world
 and returns an object identical in structure to that of <code><a href="https://rdrr.io/pkg/biomastats/man/load_rasters.html">load_rasters()</a></code>. A
 minimal example, near Vaduz, Liechtenstein:</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">area</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/make_polygon.html">make_polygon</a></span><span class="op">(</span>lat <span class="op">=</span> <span class="fl">47.16</span>, lon <span class="op">=</span> <span class="fl">9.555</span>, size <span class="op">=</span> <span class="fl">2</span>, shape <span class="op">=</span> <span class="st">"circle"</span><span class="op">)</span></span>
 <span><span class="va">cover</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/load_lulc.html">load_lulc</a></span><span class="op">(</span><span class="va">area</span><span class="op">$</span><span class="va">polygon</span>, years <span class="op">=</span> <span class="fl">2021</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/land_vis.html">land_vis</a></span><span class="op">(</span><span class="va">cover</span>, year <span class="op">=</span> <span class="fl">2021</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-73"></span>
+<span style="display:block;" id="fig:unnamed-chunk-74"></span>
 <img src="../imagens/liechtenstein-worldcover.png" alt="Land cover (ESA WorldCover 2021) near Vaduz, Liechtenstein." width="80%"><p class="caption">
 Figure 14.3: Land cover (ESA WorldCover 2021) near Vaduz, Liechtenstein.
 </p>
@@ -217,7 +217,7 @@ and <code><a href="https://rdrr.io/pkg/biomastats/man/fragment_metrics.html">fra
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-10-29.</p>
+    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-12-28.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

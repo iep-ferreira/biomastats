@@ -151,9 +151,10 @@ assim:</p>
 <code class="sourceCode R"><span><span class="va">area</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/make_polygon.html">make_polygon</a></span><span class="op">(</span>lat <span class="op">=</span> <span class="op">-</span><span class="fl">23.605</span>, lon <span class="op">=</span> <span class="op">-</span><span class="fl">48.529</span>, size <span class="op">=</span> <span class="fl">4.4</span>,</span>
 <span>                     shape <span class="op">=</span> <span class="st">"hexagon"</span><span class="op">)</span></span></code></pre></div>
 <div class="atencao">
-<p><code><a href="https://rdrr.io/pkg/biomastats/man/make_polygon.html">make_polygon()</a></code> grava o resultado como <code>polygon.shp</code> na pasta <code>shp</code> do pacote
-instalado e substitui o arquivo anterior. Para guardar uma área, salve o objeto
-devolvido (<code>area$polygon</code>) com <code><a href="https://r-spatial.github.io/sf/reference/st_write.html">sf::st_write()</a></code> em uma pasta sua.</p>
+<p><code><a href="https://rdrr.io/pkg/biomastats/man/make_polygon.html">make_polygon()</a></code> guarda o último polígono na pasta temporária da sessão do R, e
+<code><a href="https://rdrr.io/pkg/biomastats/man/load_rasters.html">load_rasters()</a></code> e <code><a href="https://rdrr.io/pkg/biomastats/man/load_lulc.html">load_lulc()</a></code> o usam quando nenhuma área é informada. Ele some
+ao fechar o R. Para guardar uma área, ou usá-la em processamento paralelo, salve o
+objeto devolvido com <code>sf::st_write(area$polygon, "area.gpkg")</code> e informe o caminho.</p>
 </div>
 <p>O MapBiomas divide o Brasil em recortes (tiles), e <code><a href="https://rdrr.io/pkg/biomastats/man/compare_shapefiles.html">compare_shapefiles()</a></code>
 indica quais deles cobrem a área. A Lagoa do Sino cabe inteira no recorte 93:</p>
@@ -486,7 +487,7 @@ Esse objeto pode ser salvo e compartilhado, o que dispensa repetir a aquisição
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Uso e cobertura da terra em R: guia do usuário" was written by Prof. Dr. Iuri E. P. Ferreira e equipe CeMECA – UFSCar Lagoa do Sino. It was last built on 29/10/2026.</p>
+    <p>"<strong>Bioma Stats</strong>: Uso e cobertura da terra em R: guia do usuário" was written by Prof. Dr. Iuri E. P. Ferreira e equipe CeMECA – UFSCar Lagoa do Sino. It was last built on 28/12/2026.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

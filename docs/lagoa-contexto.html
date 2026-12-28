@@ -137,14 +137,14 @@ das classes de habitat, ela amplia a área com o maior raio, recarrega os mapas
 pela mesma via de aquisição (aqui, a leitura por HTTP), reclassifica e vetoriza
 uma única vez e reaproveita as distâncias do maior contexto nos menores. O raio 0
 é a análise sem contexto, igual à do capítulo <a href="lagoa-conectividade.html#lagoa-conectividade">10</a>:</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mapas_2024</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/load_rasters.html">load_rasters</a></span><span class="op">(</span><span class="va">ufscar</span>, start <span class="op">=</span> <span class="fl">2024</span>, end <span class="op">=</span> <span class="fl">2024</span>, method <span class="op">=</span> <span class="st">"http"</span>,</span>
 <span>                           product <span class="op">=</span> <span class="st">"mapbiomas_brasil_c10"</span><span class="op">)</span></span>
 <span><span class="va">contexto</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/connectivity_context.html">connectivity_context</a></span><span class="op">(</span><span class="va">mapas_2024</span>, classes <span class="op">=</span> <span class="fl">3</span>, max_dist <span class="op">=</span> <span class="fl">300</span>,</span>
 <span>  context <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1000</span>, <span class="fl">2500</span>, <span class="fl">5000</span>, <span class="fl">10000</span><span class="op">)</span>, metric_patch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"IIC"</span>, <span class="st">"PC"</span><span class="op">)</span>,</span>
 <span>  d_ref <span class="op">=</span> <span class="fl">150</span>, parallel <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-57"></span>
+<span style="display:block;" id="fig:unnamed-chunk-58"></span>
 <img src="imagens/contexto-mapa.png" alt="Fazenda Lagoa do Sino (contorno preto) e os raios de contexto (tracejado). Em verde, os fragmentos de floresta da fazenda; em cinza, os do entorno." width="85%"><p class="caption">
 Figura 13.1: Fazenda Lagoa do Sino (contorno preto) e os raios de contexto (tracejado). Em verde, os fragmentos de floresta da fazenda; em cinza, os do entorno.
 </p>
@@ -157,7 +157,7 @@ Figura 13.1: Fazenda Lagoa do Sino (contorno preto) e os raios de contexto (trac
 Quando a curva se estabiliza (<code>converged</code>), o contexto deixa de mudar o
 resultado; se ela ainda cresce no maior raio, o efeito de borda persiste.</p>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-58"></span>
+<span style="display:block;" id="fig:unnamed-chunk-59"></span>
 <img src="imagens/contexto-sensibilidade.png" alt="ECA de cada raio em relação à do maior contexto. A linha tracejada marca a distância máxima de 300 m." width="100%"><p class="caption">
 Figura 13.2: ECA de cada raio em relação à do maior contexto. A linha tracejada marca a distância máxima de 300 m.
 </p>
@@ -269,7 +269,7 @@ ser maior.</p>
 <p><code>rank_stability</code> compara, raio a raio, a ordem dos fragmentos da fazenda com a do
 maior contexto: correlação de Spearman e sobreposição dos 10 mais importantes.</p>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-61"></span>
+<span style="display:block;" id="fig:unnamed-chunk-62"></span>
 <img src="imagens/contexto-ranking.png" alt="Concordância da priorização dos fragmentos da fazenda com a do maior contexto." width="100%"><p class="caption">
 Figura 13.3: Concordância da priorização dos fragmentos da fazenda com a do maior contexto.
 </p>
@@ -284,7 +284,7 @@ os vizinhos de fora. Alguns ganham importância e outros perdem, porque a
 importância é relativa ao índice, que também cresce. Os fragmentos internos
 quase não mudam:</p>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-62"></span>
+<span style="display:block;" id="fig:unnamed-chunk-63"></span>
 <img src="imagens/contexto-borda.png" alt="Ganho de importância de cada fragmento da fazenda entre a análise sem contexto e a de 10 km, em função da distância ao limite." width="100%"><p class="caption">
 Figura 13.4: Ganho de importância de cada fragmento da fazenda entre a análise sem contexto e a de 10 km, em função da distância ao limite.
 </p>
@@ -378,7 +378,7 @@ deles removidos de uma vez, raio a raio. A diferença para a soma das importânc
 individuais (<code>interaction</code>) mostra se os fragmentos se substituem (positiva) ou
 dividem a mesma contribuição (negativa). Os alvos podem ser <code>fragment_id</code>, listas
 nomeadas de ids ou geometrias <code>sf</code>, inclusive fora da área de estudo:</p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="va">contexto</span><span class="op">$</span><span class="va">patch_sensitivity</span></span>
 <span><span class="va">top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">ps</span><span class="op">$</span><span class="va">fragment_id</span><span class="op">[</span><span class="va">ps</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"PC"</span> <span class="op">&amp;</span> <span class="va">ps</span><span class="op">$</span><span class="va">radius_m</span> <span class="op">==</span> <span class="fl">10000</span> <span class="op">&amp;</span> <span class="va">ps</span><span class="op">$</span><span class="va">rank</span> <span class="op">&lt;=</span> <span class="fl">3</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">alvos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/connectivity_context.html">connectivity_context</a></span><span class="op">(</span><span class="va">mapas_2024</span>, classes <span class="op">=</span> <span class="fl">3</span>, max_dist <span class="op">=</span> <span class="fl">300</span>,</span>
@@ -390,7 +390,7 @@ nomeadas de ids ou geometrias <code>sf</code>, inclusive fora da área de estudo
 importância conjunta fica abaixo da soma das individuais (interação negativa),
 porque os pares entre eles entram duas vezes na soma.</p>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-65"></span>
+<span style="display:block;" id="fig:unnamed-chunk-66"></span>
 <img src="imagens/contexto-alvos.png" alt="Importância conjunta dos três fragmentos mais importantes da fazenda e de cada um deles; em pontilhado, a soma das importâncias individuais." width="100%"><p class="caption">
 Figura 13.5: Importância conjunta dos três fragmentos mais importantes da fazenda e de cada um deles; em pontilhado, a soma das importâncias individuais.
 </p>
@@ -446,7 +446,7 @@ em <code>imagens/</code>; o livro só as exibe.</p>
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Uso e cobertura da terra em R: guia do usuário" was written by Prof. Dr. Iuri E. P. Ferreira e equipe CeMECA – UFSCar Lagoa do Sino. It was last built on 29/10/2026.</p>
+    <p>"<strong>Bioma Stats</strong>: Uso e cobertura da terra em R: guia do usuário" was written by Prof. Dr. Iuri E. P. Ferreira e equipe CeMECA – UFSCar Lagoa do Sino. It was last built on 28/12/2026.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

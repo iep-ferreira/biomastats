@@ -128,14 +128,14 @@ informar a zona UTM.</p>
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/biomastats_metrics.html">biomastats_metrics()</a></code> reclassifica os mapas para as classes de interesse e,
 ano a ano, calcula área, bordas, número de fragmentos e índice de agregação.
 Vamos acompanhar a formação florestal:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">metricas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/biomastats_metrics.html">biomastats_metrics</a></span><span class="op">(</span><span class="va">mapas</span>, classes <span class="op">=</span> <span class="fl">3</span>, metrics <span class="op">=</span> <span class="st">"keep.all"</span><span class="op">)</span></span>
 <span><span class="va">metricas</span><span class="op">$</span><span class="va">ai_plot</span></span>
 <span><span class="va">metricas</span><span class="op">$</span><span class="va">fragments_number</span></span></code></pre></div>
 <p><img src="biomastats-livro_files/figure-html/metricas-1.png" alt="" width="50%" style="display: block; margin: auto;"><img src="biomastats-livro_files/figure-html/metricas-2.png" alt="" width="50%" style="display: block; margin: auto;"></p>
 <p>Os demais gráficos acompanham a área da classe, a área média dos fragmentos, o
 comprimento e a densidade de borda:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">metricas</span><span class="op">$</span><span class="va">area_plot</span></span>
 <span><span class="va">metricas</span><span class="op">$</span><span class="va">frag_avg_area</span></span>
 <span><span class="va">metricas</span><span class="op">$</span><span class="va">egde_lenght_plot</span></span>
@@ -148,7 +148,7 @@ de 18 para 28, e o
 <code>metricas$metrics_table</code>; para um único mapa, use <code><a href="https://rdrr.io/pkg/biomastats/man/lulc_metrics.html">lulc_metrics()</a></code>.</p>
 <p>Com <code><a href="https://rdrr.io/pkg/biomastats/man/reclass_map.html">reclass_map()</a></code>, a classe escolhida aparece em destaque contra o restante
 da paisagem:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/reclass_map.html">reclass_map</a></span><span class="op">(</span><span class="va">metricas</span>, year <span class="op">=</span> <span class="fl">1985</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/reclass_map.html">reclass_map</a></span><span class="op">(</span><span class="va">metricas</span>, year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span></code></pre></div>
 <p><img src="biomastats-livro_files/figure-html/reclassificado-1.png" alt="" width="50%" style="display: block; margin: auto;"><img src="biomastats-livro_files/figure-html/reclassificado-2.png" alt="" width="50%" style="display: block; margin: auto;"></p>
@@ -160,7 +160,7 @@ da paisagem:</p>
 perímetro, área núcleo, forma, dimensão fractal, centroide, alongamento e
 distância ao vizinho mais próximo; para cada classe e ano, resume a distribuição
 de tamanhos:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fragmentos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/fragment_metrics.html">fragment_metrics</a></span><span class="op">(</span><span class="va">mapas</span>, classes <span class="op">=</span> <span class="fl">3</span>, years <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1985</span>, <span class="fl">2004</span>, <span class="fl">2024</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">fragmentos</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">map</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-livro_files/figure-html/fragmentos-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
@@ -228,18 +228,18 @@ parte da floresta. Os dados de cada fragmento estão em <code>fragmentos$patches
 <h2>Tamanho e forma dos fragmentos<a class="anchor" aria-label="anchor" href="#tamanho-e-forma-dos-fragmentos"><i class="fas fa-link"></i></a>
 </h2>
 <p>Os indicadores do resumo podem ser acompanhados ao longo do tempo num só painel:</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fragmentos</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">trend</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-livro_files/figure-html/fragmentos-tendencia-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <p>A distribuição de tamanhos e a curva posição-tamanho mostram como a área se
 concentra: poucos fragmentos grandes e muitos pequenos. O índice de forma (1 para
 a forma mais compacta) separa os fragmentos compactos dos alongados ou
 recortados, que têm mais borda por hectare:</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fragmentos</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">size_distribution</span></span>
 <span><span class="va">fragmentos</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">rank_size</span></span></code></pre></div>
 <p><img src="biomastats-livro_files/figure-html/fragmentos-tamanhos-1.png" alt="" width="50%" style="display: block; margin: auto;"><img src="biomastats-livro_files/figure-html/fragmentos-tamanhos-2.png" alt="" width="50%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fragmentos</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">shape</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-livro_files/figure-html/fragmentos-forma-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <p><code>fragmentos$lsm</code> acrescenta métricas de classe do pacote <code>landscapemetrics</code>,
@@ -302,7 +302,7 @@ calculadas na mesma grade: agregação (<code>ai</code>), aglomeração (<code>c
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Uso e cobertura da terra em R: guia do usuário" was written by Prof. Dr. Iuri E. P. Ferreira e equipe CeMECA – UFSCar Lagoa do Sino. It was last built on 29/10/2026.</p>
+    <p>"<strong>Bioma Stats</strong>: Uso e cobertura da terra em R: guia do usuário" was written by Prof. Dr. Iuri E. P. Ferreira e equipe CeMECA – UFSCar Lagoa do Sino. It was last built on 28/12/2026.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

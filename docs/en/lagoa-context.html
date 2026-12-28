@@ -138,14 +138,14 @@ through the same acquisition route (here, HTTP reading), reclassifies and
 vectorizes once, and reuses the distances of the largest context for the smaller
 ones. Radius 0 is the analysis without context, the same as in chapter
 <a href="lagoa-connectivity.html#lagoa-connectivity">10</a>:</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">maps_2024</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/load_rasters.html">load_rasters</a></span><span class="op">(</span><span class="va">ufscar</span>, start <span class="op">=</span> <span class="fl">2024</span>, end <span class="op">=</span> <span class="fl">2024</span>, method <span class="op">=</span> <span class="st">"http"</span>,</span>
 <span>                          product <span class="op">=</span> <span class="st">"mapbiomas_brasil_c10"</span><span class="op">)</span></span>
 <span><span class="va">context</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/connectivity_context.html">connectivity_context</a></span><span class="op">(</span><span class="va">maps_2024</span>, classes <span class="op">=</span> <span class="fl">3</span>, max_dist <span class="op">=</span> <span class="fl">300</span>,</span>
 <span>  context <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1000</span>, <span class="fl">2500</span>, <span class="fl">5000</span>, <span class="fl">10000</span><span class="op">)</span>, metric_patch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"IIC"</span>, <span class="st">"PC"</span><span class="op">)</span>,</span>
 <span>  d_ref <span class="op">=</span> <span class="fl">150</span>, parallel <span class="op">=</span> <span class="fl">4</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-57"></span>
+<span style="display:block;" id="fig:unnamed-chunk-58"></span>
 <img src="../imagens/en-context-map.png" alt="Lagoa do Sino farm (black outline) and the context radii (dashed). Green: forest fragments of the farm; grey: those of the surroundings." width="85%"><p class="caption">
 Figure 13.1: Lagoa do Sino farm (black outline) and the context radii (dashed). Green: forest fragments of the farm; grey: those of the surroundings.
 </p>
@@ -158,7 +158,7 @@ Figure 13.1: Lagoa do Sino farm (black outline) and the context radii (dashed). 
 paths. When the curve levels off (<code>converged</code>), the context no longer changes the
 result; if it still grows at the largest radius, the edge effect persists.</p>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-58"></span>
+<span style="display:block;" id="fig:unnamed-chunk-59"></span>
 <img src="../imagens/en-context-sensitivity.png" alt="ECA of each radius relative to that of the largest context. The dashed line marks the maximum distance of 300 m." width="100%"><p class="caption">
 Figure 13.2: ECA of each radius relative to that of the largest context. The dashed line marks the maximum distance of 300 m.
 </p>
@@ -270,7 +270,7 @@ effect is usually larger.</p>
 <p><code>rank_stability</code> compares, radius by radius, the order of the farm’s fragments
 with that of the largest context: Spearman correlation and overlap of the top 10.</p>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-61"></span>
+<span style="display:block;" id="fig:unnamed-chunk-62"></span>
 <img src="../imagens/en-context-ranking.png" alt="Agreement of the ranking of the farm's fragments with that of the largest context." width="100%"><p class="caption">
 Figure 13.3: Agreement of the ranking of the farm’s fragments with that of the largest context.
 </p>
@@ -284,7 +284,7 @@ it they come in clipped, and the context restores their whole shape and their
 outside neighbours. Some gain importance and others lose it, because importance is
 relative to the index, which also grows. Inner fragments barely change:</p>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-62"></span>
+<span style="display:block;" id="fig:unnamed-chunk-63"></span>
 <img src="../imagens/en-context-edge.png" alt="Importance gain of each farm fragment between the analysis without context and the 10 km one, against its distance to the boundary." width="100%"><p class="caption">
 Figure 13.4: Importance gain of each farm fragment between the analysis without context and the 10 km one, against its distance to the boundary.
 </p>
@@ -380,7 +380,7 @@ importances (<code>interaction</code>) shows whether the fragments substitute fo
 (positive) or share the same contribution (negative). Targets can be
 <code>fragment_id</code>, named lists of ids or <code>sf</code> geometries, including outside the study
 area:</p>
-<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ps</span> <span class="op">&lt;-</span> <span class="va">context</span><span class="op">$</span><span class="va">patch_sensitivity</span></span>
 <span><span class="va">top</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">ps</span><span class="op">$</span><span class="va">fragment_id</span><span class="op">[</span><span class="va">ps</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"PC"</span> <span class="op">&amp;</span> <span class="va">ps</span><span class="op">$</span><span class="va">radius_m</span> <span class="op">==</span> <span class="fl">10000</span> <span class="op">&amp;</span> <span class="va">ps</span><span class="op">$</span><span class="va">rank</span> <span class="op">&lt;=</span> <span class="fl">3</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">targets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/connectivity_context.html">connectivity_context</a></span><span class="op">(</span><span class="va">maps_2024</span>, classes <span class="op">=</span> <span class="fl">3</span>, max_dist <span class="op">=</span> <span class="fl">300</span>,</span>
@@ -393,7 +393,7 @@ area:</p>
 joint importance is below the sum of the single ones (negative interaction),
 because the pairs between them are counted twice in the sum.</p>
 <div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:unnamed-chunk-65"></span>
+<span style="display:block;" id="fig:unnamed-chunk-66"></span>
 <img src="../imagens/en-context-targets.png" alt="Joint importance of the farm's three most important fragments and of each of them; dotted, the sum of single importances." width="100%"><p class="caption">
 Figure 13.5: Joint importance of the farm’s three most important fragments and of each of them; dotted, the sum of single importances.
 </p>
@@ -449,7 +449,7 @@ in <code>imagens/</code>; the book only displays them.</p>
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-10-29.</p>
+    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-12-28.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

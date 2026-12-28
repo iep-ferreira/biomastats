@@ -85,7 +85,7 @@ A perda se concentrou entre `r round(rg$start[i])` e `r round(rg$end[i])`, com
 de zero.
 
 A duração é a distância entre dois quantis do limiar aleatório da transição, por
-padrão 10% e 90%; `kernel_quantiles = c(.05, .95)` usa outros. Nas transições
+padrão 5% e 95%; `kernel_quantiles = c(.10, .90)` usa outros. Nas transições
 abruptas, como estas, ela é zero.
 
 ## O ajuste é válido? {-}
