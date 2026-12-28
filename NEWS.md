@@ -1,6 +1,8 @@
-# biomastats (desenvolvimento)
+# biomastats 2.1.1
 
-* Início do ciclo após a 2.1.0 (versão 2.1.0.9000).
+Análise de intensidade das mudanças, inferência sobre as mudanças estruturais das
+séries, testes múltiplos e correções na área de estudo (PR #19).
+
 * Nova função `land_intensity()`: análise de intensidade das mudanças (Aldwaik e
   Pontius 2012) nos níveis de intervalo, categoria e transição, para dois ou mais
   anos, com intervalos de durações diferentes e teste de estacionariedade. Seis
