@@ -125,7 +125,7 @@
 <p>To analyse connectivity, fragments need to become polygons.
 <code><a href="https://rdrr.io/pkg/biomastats/man/reclass_to_polygons.html">reclass_to_polygons()</a></code> performs that conversion from the reclassified maps and
 keeps area, year and class identity. Here, the 2024 forest:</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">polygons</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/reclass_to_polygons.html">reclass_to_polygons</a></span><span class="op">(</span><span class="va">metrics</span>, years <span class="op">=</span> <span class="fl">2024</span>, save_shp <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>There are 28 fragments, totalling 107 ha.
 With <code>save_shp = TRUE</code>, each year is also written as a shapefile.</p>
@@ -136,7 +136,7 @@ With <code>save_shp = TRUE</code>, each year is also written as a shapefile.</p>
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity()</a></code> links fragments that lie closer than a maximum distance,
 that is, the distance an organism can travel outside the forest, and computes
 connectivity indices for each threshold:</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">connectivity</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity</a></span><span class="op">(</span><span class="va">polygons</span>, max_dist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">300</span>, <span class="fl">600</span><span class="op">)</span>,</span>
 <span>                                  language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
 <span><span class="va">connectivity</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
@@ -181,7 +181,7 @@ larger. From 300 to 600 m, the gain is small: for species able to cross about
 </h2>
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/patch_imp_fast.html">patch_imp_fast()</a></code> measures how much connectivity would drop if each fragment
 were removed, in the chosen scenario:</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scenario_300</span> <span class="op">&lt;-</span> <span class="va">connectivity</span><span class="op">$</span><span class="va">scenarios</span><span class="op">[[</span><span class="st">"300"</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">land</span></span>
 <span><span class="va">importance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/patch_imp_fast.html">patch_imp_fast</a></span><span class="op">(</span><span class="va">scenario_300</span>, metric <span class="op">=</span> <span class="st">"IIC"</span><span class="op">)</span></span></code></pre></div>
 <p>Losing either of the two most important fragments would cut the IIC by
@@ -190,7 +190,7 @@ the 28 fragments reduce it by less than 5% each. The forest’s
 connectivity therefore depends on conserving a handful of fragments.</p>
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity()</a></code> already computes this prioritization for each threshold,
 and the map shows how much the index would drop without each fragment:</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">connectivity</span><span class="op">$</span><span class="va">importance_plot</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-book_files/figure-html/importance-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <p>The IIC follows the definition of Pascual-Hortal and Saura (2006): isolated
@@ -206,7 +206,7 @@ as a <strong>stepping stone</strong>, when it lies on the best path between two 
 (connector). The probability of connectivity (PC; Saura and Pascual-Hortal,
 2007) accounts for indirect paths and is the most suitable metric to identify
 stepping stones. Here, with a 5% dispersal probability at 300 m:</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/patch_imp_fast.html">patch_imp_fast</a></span><span class="op">(</span><span class="va">scenario_300</span>, metric <span class="op">=</span> <span class="st">"PC"</span>, p_ref <span class="op">=</span> <span class="fl">0.05</span>, d_ref <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">pc</span><span class="op">$</span><span class="va">fractions</span><span class="op">)</span></span></code></pre></div>
 <pre><code>         intra        flux   connector
@@ -221,7 +221,7 @@ connector role: small patches that matter more for their position than for their
 area. In <code><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity()</a></code>, the fractions are stored in <code>patch_metrics</code>
 (columns <code>dPC_intra</code>, <code>dPC_flux</code> and <code>dPC_connector</code>) and in <code>fraction_metrics</code>,
 with the <code>fractions_plot</code> and <code>connector_plot</code> charts:</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">connectivity_pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity</a></span><span class="op">(</span><span class="va">polygons</span>, max_dist <span class="op">=</span> <span class="fl">300</span>,</span>
 <span>  metric_patch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"IIC"</span>, <span class="st">"PC"</span><span class="op">)</span>, p_ref <span class="op">=</span> <span class="fl">0.05</span>, d_ref <span class="op">=</span> <span class="fl">300</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
 <span><span class="va">connectivity_pc</span><span class="op">$</span><span class="va">fractions_plot</span></span></code></pre></div>
@@ -300,7 +300,7 @@ the forest taken as the protected area:</p>
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-10-29.</p>
+    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-12-28.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

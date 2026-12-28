@@ -14,7 +14,8 @@ load_lulc(
 }
 \arguments{
 \item{shape_path}{Path of the study-area shapefile (or an \code{sf} object);
-\code{NULL} uses the package example polygon.}
+\code{NULL} uses the last polygon drawn by \code{\link[=make_polygon]{make_polygon()}} in the current R
+session.}
 
 \item{source}{Land-cover source; currently \code{"esa_worldcover"}.}
 

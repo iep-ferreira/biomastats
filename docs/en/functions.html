@@ -6,15 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Chapter 2 Package functions | Bioma Stats</title>
 <meta name="author" content="Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino">
-<meta name="description" content="The package has 49 functions, and nearly all of them start from the same place: the maps object created by load_rasters() (by tiles, national collection or HTTP reading), by load_local_rasters()...">
+<meta name="description" content="The package has 51 functions, and nearly all of them start from the same place: the maps object created by load_rasters() (by tiles, national collection or HTTP reading), by load_local_rasters()...">
 <meta name="generator" content="bookdown 0.48 with bs4_book()">
 <meta property="og:title" content="Chapter 2 Package functions | Bioma Stats">
 <meta property="og:type" content="book">
 <meta property="og:image" content="/../imagens/capa.jpg">
-<meta property="og:description" content="The package has 49 functions, and nearly all of them start from the same place: the maps object created by load_rasters() (by tiles, national collection or HTTP reading), by load_local_rasters()...">
+<meta property="og:description" content="The package has 51 functions, and nearly all of them start from the same place: the maps object created by load_rasters() (by tiles, national collection or HTTP reading), by load_local_rasters()...">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Chapter 2 Package functions | Bioma Stats">
-<meta name="twitter:description" content="The package has 49 functions, and nearly all of them start from the same place: the maps object created by load_rasters() (by tiles, national collection or HTTP reading), by load_local_rasters()...">
+<meta name="twitter:description" content="The package has 51 functions, and nearly all of them start from the same place: the maps object created by load_rasters() (by tiles, national collection or HTTP reading), by load_local_rasters()...">
 <meta name="twitter:image" content="/../imagens/capa.jpg">
 <!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
@@ -119,7 +119,7 @@
 <h1>
 <span class="header-section-number">2</span> Package functions<a class="anchor" aria-label="anchor" href="#functions"><i class="fas fa-link"></i></a>
 </h1>
-<p>The package has 49 functions, and
+<p>The package has 51 functions, and
 nearly all of them start from the same place: the maps object created by
 <code><a href="https://rdrr.io/pkg/biomastats/man/load_rasters.html">load_rasters()</a></code> (by tiles, national collection or HTTP reading), by
 <code><a href="https://rdrr.io/pkg/biomastats/man/load_local_rasters.html">load_local_rasters()</a></code> (local folders of any collection) or by <code><a href="https://rdrr.io/pkg/biomastats/man/load_lulc.html">load_lulc()</a></code>
@@ -127,7 +127,7 @@ nearly all of them start from the same place: the maps object created by
 the next step, the analyses chain together naturally:</p>
 <pre><code>study area ─► load_rasters() ─► maps ─┬─► get_area() ─┬─► class_diversity()
                                        │               └─► land_time_series() ─► series_*()
-                                       ├─► land_change() · land_to_graph() · fragment_metrics()
+                                       ├─► land_change() · land_intensity() · land_to_graph() · fragment_metrics()
                                        ├─► biomastats_metrics() ─► reclass_to_polygons() ─► land_connectivity()
                                        └─► connectivity_context()  (extended context)</code></pre>
 <p>In the tables below, the <strong>Takes</strong> column shows each function’s usual input.
@@ -197,10 +197,15 @@ For full documentation, run <code>?function_name</code> in R.</p>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/download_maps.html">download_maps()</a></code></td>
-<td align="left">Downloads one tile for one or more years</td>
+<td align="left">Downloads one tile for one or more years and checks the integrity of each file (MD5)</td>
 <td align="left">tile and years</td>
 </tr>
 <tr class="odd">
+<td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/verify_maps.html">verify_maps()</a></code></td>
+<td align="left">Checks the integrity of the tiles already stored in a folder</td>
+<td align="left">folder</td>
+</tr>
+<tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/fetch_tile_manifest.html">fetch_tile_manifest()</a></code></td>
 <td align="left">Retrieves the file list of a tile from the Bioma Stats API</td>
 <td align="left">tile</td>
@@ -278,12 +283,12 @@ For full documentation, run <code>?function_name</code> in R.</p>
 </tr>
 <tr class="odd">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/series_correlation.html">series_correlation()</a></code></td>
-<td align="left">Association between two series, corrected for autocorrelation</td>
+<td align="left">Association between series, corrected for autocorrelation and multiple testing</td>
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/land_time_series.html">land_time_series()</a></code></td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime()</a></code></td>
-<td align="left">Continuous regimes with one or more transitions and bootstrap intervals</td>
+<td align="left">Continuous regimes, test for the number of changes and intervals of transitions and rates</td>
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/land_time_series.html">land_time_series()</a></code></td>
 </tr>
 <tr class="odd">
@@ -292,8 +297,8 @@ For full documentation, run <code>?function_name</code> in R.</p>
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime()</a></code></td>
 </tr>
 <tr class="even">
-<td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/series_forecast.html">series_forecast()</a></code></td>
-<td align="left">Projection of the fitted regime, with an interval</td>
+<td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/series_adequacy.html">series_adequacy()</a></code></td>
+<td align="left">Validity of the fit: linearity, overlap, residuals and outliers</td>
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime()</a></code></td>
 </tr>
 </tbody>
@@ -320,70 +325,75 @@ For full documentation, run <code>?function_name</code> in R.</p>
 <td align="left">maps</td>
 </tr>
 <tr class="even">
+<td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/land_intensity.html">land_intensity()</a></code></td>
+<td align="left">Annual intensity of change against a uniform reference, by interval, class and conversion</td>
+<td align="left">maps</td>
+</tr>
+<tr class="odd">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/land_to_graph.html">land_to_graph()</a></code></td>
 <td align="left">Adjacency between classes, boundaries and the landscape network</td>
 <td align="left">maps</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/biomastats_metrics.html">biomastats_metrics()</a></code></td>
 <td align="left">Area, edges, fragments and aggregation per year for selected classes</td>
 <td align="left">maps</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/lulc_metrics.html">lulc_metrics()</a></code></td>
 <td align="left">The same metrics for a single map</td>
 <td align="left">one annual raster</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/reclass_map.html">reclass_map()</a></code></td>
 <td align="left">Reclassified map of the selected classes for one year</td>
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/biomastats_metrics.html">biomastats_metrics()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/fragment_metrics.html">fragment_metrics()</a></code></td>
 <td align="left">Metrics for each fragment and distributions by class, on the native grid</td>
 <td align="left">maps</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/reclass_to_polygons.html">reclass_to_polygons()</a></code></td>
 <td align="left">Converts the reclassified maps into <code>sf</code> polygons</td>
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/biomastats_metrics.html">biomastats_metrics()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity()</a></code></td>
 <td align="left">Fragment connectivity at several distance thresholds</td>
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/reclass_to_polygons.html">reclass_to_polygons()</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/patch_imp_fast.html">patch_imp_fast()</a></code></td>
 <td align="left">Importance of each fragment (IIC, PC or AWF) and its intra, flux and connector fractions</td>
 <td align="left">a <code><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity()</a></code> scenario</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/resistance_surface.html">resistance_surface()</a></code></td>
 <td align="left">Cost surface from land use, with barriers</td>
 <td align="left">maps</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/cost_distance.html">cost_distance()</a></code></td>
 <td align="left">Least-cost distance between fragments, from edge to edge</td>
 <td align="left">
 <code><a href="https://rdrr.io/pkg/biomastats/man/reclass_to_polygons.html">reclass_to_polygons()</a></code> and <code><a href="https://rdrr.io/pkg/biomastats/man/resistance_surface.html">resistance_surface()</a></code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/connectivity_change.html">connectivity_change()</a></code></td>
 <td align="left">ECA, dECA, fractions and link importance over the years, with plots and animation</td>
 <td align="left">
 <code><a href="https://rdrr.io/pkg/biomastats/man/reclass_to_polygons.html">reclass_to_polygons()</a></code> or <code><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity()</a></code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/connectivity_context.html">connectivity_context()</a></code></td>
 <td align="left">Sensitivity of indices and importance to the size of the context around the study area</td>
 <td align="left">maps and classes</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left"><code><a href="https://rdrr.io/pkg/biomastats/man/as_makurhini.html">as_makurhini()</a></code></td>
 <td align="left">Arguments (and results) of Makurhini’s <code>MK_dPCIIC()</code>, <code>MK_dECA()</code> and <code>MK_ProtConn()</code>
 </td>
@@ -485,7 +495,7 @@ files used during acquisition.</p>
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-10-29.</p>
+    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-12-28.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

@@ -5,7 +5,8 @@
 #'
 #' @param shape_path The study area: an `sf`/`sfc` polygon or a vector file
 #'   (GeoPackage, shapefile or GeoJSON), with or without extension; with the same
-#'   name, `.gpkg` is preferred to `.shp`. A shapefile needs its `.prj`.
+#'   name, `.gpkg` is preferred to `.shp`. A shapefile needs its `.prj`. `NULL`
+#'   uses the last polygon drawn by [make_polygon()] in the current R session.
 #' @param start A numeric value indicating the start year for raster data.
 #' @param end A numeric value indicating the end year for raster data.
 #' @param method Raster source: `"download"` (MapBiomas tiles from the
@@ -81,11 +82,7 @@ load_rasters <- function(shape_path = NULL,
     stop("context_m deve ser uma distancia nao negativa em metros.")
   }
 
-  sys_path <- system.file(package = "biomastats")
-
-  if(is.null(shape_path)){
-    shape_path <- file.path(sys_path, "shp/polygon.shp")
-  }
+  if (is.null(shape_path)) shape_path <- .session_area_file()
 
   # Load the study area (a shapefile path or an sf/sfc polygon)
   s <- .read_study_area(shape_path)

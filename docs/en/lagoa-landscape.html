@@ -128,14 +128,14 @@ need to specify a UTM zone.</p>
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/biomastats_metrics.html">biomastats_metrics()</a></code> reclassifies the maps to the classes of interest and,
 year by year, computes area, edges, number of fragments and the aggregation
 index. Let us follow the forest formation:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">metrics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/biomastats_metrics.html">biomastats_metrics</a></span><span class="op">(</span><span class="va">maps</span>, classes <span class="op">=</span> <span class="fl">3</span>, metrics <span class="op">=</span> <span class="st">"keep.all"</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
 <span><span class="va">metrics</span><span class="op">$</span><span class="va">ai_plot</span></span>
 <span><span class="va">metrics</span><span class="op">$</span><span class="va">fragments_number</span></span></code></pre></div>
 <p><img src="biomastats-book_files/figure-html/metrics-1.png" alt="" width="50%" style="display: block; margin: auto;"><img src="biomastats-book_files/figure-html/metrics-2.png" alt="" width="50%" style="display: block; margin: auto;"></p>
 <p>The other plots follow the class area, mean fragment area, edge length and edge
 density:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">metrics</span><span class="op">$</span><span class="va">area_plot</span></span>
 <span><span class="va">metrics</span><span class="op">$</span><span class="va">frag_avg_area</span></span>
 <span><span class="va">metrics</span><span class="op">$</span><span class="va">egde_lenght_plot</span></span>
@@ -148,7 +148,7 @@ and the aggregation index fell from 88% to
 <code>metrics$metrics_table</code>; for a single map, use <code><a href="https://rdrr.io/pkg/biomastats/man/lulc_metrics.html">lulc_metrics()</a></code>.</p>
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/reclass_map.html">reclass_map()</a></code> highlights the selected class against the rest of the
 landscape:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/reclass_map.html">reclass_map</a></span><span class="op">(</span><span class="va">metrics</span>, year <span class="op">=</span> <span class="fl">1985</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/reclass_map.html">reclass_map</a></span><span class="op">(</span><span class="va">metrics</span>, year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span></code></pre></div>
 <p><img src="biomastats-book_files/figure-html/reclassified-1.png" alt="" width="50%" style="display: block; margin: auto;"><img src="biomastats-book_files/figure-html/reclassified-2.png" alt="" width="50%" style="display: block; margin: auto;"></p>
@@ -160,7 +160,7 @@ landscape:</p>
 measures area, perimeter, core area, shape, fractal dimension, centroid,
 elongation and distance to the nearest neighbour; for each class and year, it
 summarises the size distribution:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fragments</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/fragment_metrics.html">fragment_metrics</a></span><span class="op">(</span><span class="va">maps</span>, classes <span class="op">=</span> <span class="fl">3</span>, years <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1985</span>, <span class="fl">2004</span>, <span class="fl">2024</span><span class="op">)</span>,</span>
 <span>                              language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
 <span><span class="va">fragments</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">map</span></span></code></pre></div>
@@ -229,18 +229,18 @@ forest. The data for each fragment are in <code>fragments$patches</code>.</p>
 <h2>Size and shape of the fragments<a class="anchor" aria-label="anchor" href="#size-and-shape-of-the-fragments"><i class="fas fa-link"></i></a>
 </h2>
 <p>The summary indicators can be followed over time in a single panel:</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fragments</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">trend</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-book_files/figure-html/fragments-trend-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <p>The size distribution and the rank-size curve show how area is concentrated: few
 large fragments and many small ones. The shape index (1 for the most compact
 shape) separates compact fragments from elongated or branched ones, which have
 more edge per hectare:</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fragments</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">size_distribution</span></span>
 <span><span class="va">fragments</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">rank_size</span></span></code></pre></div>
 <p><img src="biomastats-book_files/figure-html/fragments-sizes-1.png" alt="" width="50%" style="display: block; margin: auto;"><img src="biomastats-book_files/figure-html/fragments-sizes-2.png" alt="" width="50%" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fragments</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">shape</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-book_files/figure-html/fragments-shape-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <p><code>fragments$lsm</code> adds class metrics from the <code>landscapemetrics</code> package, computed
@@ -303,7 +303,7 @@ on the same grid: aggregation (<code>ai</code>), clumpiness (<code>clumpy</code>
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-10-29.</p>
+    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-12-28.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

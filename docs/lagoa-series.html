@@ -139,19 +139,40 @@ corrige o p-valor pela autocorrelação:</p>
 <div class="inline-figure"><img src="biomastats-livro_files/figure-html/correlacao-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <p>Nas diferenças anuais, a correlação entre soja e pastagem é de
 r = -0,12 (p = 0,46; p corrigido =
-0,52). Ou seja, a substituição de uma classe pela outra é
-evidente nos níveis, ao longo de vários anos, mas as variações de um ano para o
-outro não andam juntas.</p>
+0,52). Ou seja, neste hexágono de 12,5 km², a substituição
+de uma classe pela outra aparece nos níveis, ao longo de vários anos, mas não há
+evidência de associação linear entre as variações de um ano para o outro. O
+resultado vale para esta área: em outro recorte, como o da fazenda isolada, a
+associação pode ser diferente.</p>
+<p>Ao comparar muitas classes, alguns pares parecem associados por acaso. Sem
+indicar as classes, a função testa todos os pares e ajusta os p-valores para
+testes múltiplos pelo método de Holm (<code>p_adjust = "holm"</code>), que não exige
+independência entre os testes:</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pares</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_correlation.html">series_correlation</a></span><span class="op">(</span><span class="va">series</span>, transformation <span class="op">=</span> <span class="st">"difference"</span><span class="op">)</span></span>
+<span><span class="va">pares</span><span class="op">$</span><span class="va">association</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"series_x"</span>, <span class="st">"series_y"</span>, <span class="st">"estimate"</span>, <span class="st">"p_serial"</span>, <span class="st">"p_adjusted"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<pre><code>  series_x series_y   estimate    p_serial p_adjusted
+1        3       15  0.4780183 0.009811392 0.02943418
+2        3       39  0.2655891 0.140210963 0.28042193
+3       15       39 -0.1213926 0.521205128 0.52120513</code></pre>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pares</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">matrix</span></span></code></pre></div>
+<div class="inline-figure"><img src="biomastats-livro_files/figure-html/correlacao-pares-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
+<p>O ajuste considera apenas os pares da mesma chamada. Ele também não corrige um
+efeito próprio desses dados: como a área total é constante, o ganho de uma classe
+exige a perda de outra, o que favorece correlações negativas.</p>
 </div>
 <div id="regimes-e-pontos-de-mudança" class="section level2 unnumbered">
 <h2>Regimes e pontos de mudança<a class="anchor" aria-label="anchor" href="#regimes-e-pontos-de-mudan%C3%A7a"><i class="fas fa-link"></i></a>
 </h2>
-<p><code><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime()</a></code> ajusta uma curva contínua com transições entre regimes. O
-modelo bent-cable probabilístico estima quando cada transição acontece e quanto
-tempo ela dura, com intervalos de confiança obtidos por bootstrap:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ajuste</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime</a></span><span class="op">(</span><span class="va">series</span>, <span class="fl">39</span>, model <span class="op">=</span> <span class="st">"prob_bent_logistic"</span>,</span>
-<span>                            bootstrap <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<p><code><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime()</a></code> descreve a série como regimes lineares ligados por
+transições. A função decide duas coisas, nesta ordem: quantas transições há, por um
+teste que considera a autocorrelação (<code>criterion = "test"</code>), e se elas são abruptas
+ou graduais, pelo AICc (<code>model = "auto"</code>). Os intervalos vêm de um bootstrap que
+também considera a autocorrelação (<code>bootstrap_type = "ar1"</code>, o recomendado). Esses
+são os padrões. Na formação florestal:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ajuste</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime</a></span><span class="op">(</span><span class="va">series</span>, <span class="fl">3</span>, bootstrap <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">ajuste</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-livro_files/figure-html/regime-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
 <div class="inline-table"><table class="table table-sm">
@@ -160,70 +181,70 @@ tempo ela dura, com intervalos de confiança obtidos por bootstrap:</p>
 <col width="8%">
 <col width="17%">
 <col width="17%">
-<col width="22%">
-<col width="23%">
+<col width="16%">
+<col width="28%">
 </colgroup>
 <thead><tr class="header">
 <th align="right">Transição</th>
 <th align="right">Ano</th>
 <th align="right">IC 95% inferior</th>
 <th align="right">IC 95% superior</th>
-<th align="right">Taxa antes (km²/ano)</th>
-<th align="right">Taxa depois (km²/ano)</th>
+<th align="right">Duração (anos)</th>
+<th align="right">Mudança da taxa (km²/ano)</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="right">1</td>
-<td align="right">2000,08</td>
-<td align="right">1999,48</td>
-<td align="right">2000,62</td>
-<td align="right">0,10</td>
-<td align="right">3,59</td>
+<td align="right">1995,65</td>
+<td align="right">1995,14</td>
+<td align="right">1996,12</td>
+<td align="right">0</td>
+<td align="right">-0,19</td>
 </tr>
 <tr class="even">
 <td align="right">2</td>
-<td align="right">2003,11</td>
-<td align="right">2002,61</td>
-<td align="right">2003,96</td>
-<td align="right">3,59</td>
-<td align="right">-2,97</td>
-</tr>
-<tr class="odd">
-<td align="right">3</td>
-<td align="right">2006,35</td>
-<td align="right">2005,78</td>
-<td align="right">2007,91</td>
-<td align="right">-2,97</td>
-<td align="right">0,34</td>
+<td align="right">2000,00</td>
+<td align="right">1999,47</td>
+<td align="right">2000,64</td>
+<td align="right">0</td>
+<td align="right">0,19</td>
 </tr>
 </tbody>
 </table></div>
-<p>A história da soja tem três transições, todas entre 2000
-e 2007: primeiro uma expansão rápida, de
-3,6 km² por ano, depois uma retração e, a partir de
-2006, um crescimento lento. Com <code>model = "auto"</code>, a função
-compara os modelos disponíveis pelo AICc e escolhe o mais adequado.</p>
+<p>O teste sustenta 2 transições. <code>regimes</code> traz a taxa média de cada
+período, com seu intervalo:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ajuste</span><span class="op">$</span><span class="va">rate_plot</span></span></code></pre></div>
+<div class="inline-figure"><img src="biomastats-livro_files/figure-html/taxas-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
+<p>A perda se concentrou entre 1996 e 2000, com
+0,19 km² por ano. Nos outros períodos, a taxa não se distingue
+de zero.</p>
+<p>A duração é a distância entre dois quantis do limiar aleatório da transição, por
+padrão 5% e 95%; <code>kernel_quantiles = c(.10, .90)</code> usa outros. Nas transições
+abruptas, como estas, ela é zero.</p>
 </div>
-<div id="diagnóstico-e-projeção" class="section level2 unnumbered">
-<h2>Diagnóstico e projeção<a class="anchor" aria-label="anchor" href="#diagn%C3%B3stico-e-proje%C3%A7%C3%A3o"><i class="fas fa-link"></i></a>
+<div id="o-ajuste-é-válido" class="section level2 unnumbered">
+<h2>O ajuste é válido?<a class="anchor" aria-label="anchor" href="#o-ajuste-%C3%A9-v%C3%A1lido"><i class="fas fa-link"></i></a>
 </h2>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">diagnostico</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_diagnostics.html">series_diagnostics</a></span><span class="op">(</span><span class="va">ajuste</span><span class="op">)</span></span>
-<span><span class="va">diagnostico</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">acf</span></span></code></pre></div>
+<p><code><a href="https://rdrr.io/pkg/biomastats/man/series_adequacy.html">series_adequacy()</a></code> verifica se os regimes são aproximadamente lineares, se as
+transições não se sobrepõem, se os resíduos se comportam bem e se há valores
+discrepantes:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_adequacy.html">series_adequacy</a></span><span class="op">(</span><span class="va">ajuste</span><span class="op">)</span><span class="op">$</span><span class="va">message</span></span></code></pre></div>
+<pre><code>[1] "Ajuste a interpretar com cautela: há valores discrepantes (1997, 1998). Regimes curtos não foram testados quanto à linearidade."</code></pre>
+<p>Os anos citados se afastam da curva e merecem conferência no mapa. Já na soja, o
+resultado é outro:</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">soja</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_fit_regime.html">series_fit_regime</a></span><span class="op">(</span><span class="va">series</span>, <span class="fl">39</span>, bootstrap <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_adequacy.html">series_adequacy</a></span><span class="op">(</span><span class="va">soja</span><span class="op">)</span><span class="op">$</span><span class="va">message</span></span></code></pre></div>
+<pre><code>[1] "Ajuste não válido: a autocorrelação é alta demais para separar mudanças e erros; há valores discrepantes (2002, 2006, 2017)."</code></pre>
+<p>A área de soja sobe e desce várias vezes, e os desvios se prolongam por muitos anos.
+O teste não sustenta nenhuma transição, mas isso não significa que a soja tenha
+crescido de forma linear: a série não permite decidir. <code><a href="https://rdrr.io/pkg/biomastats/man/series_diagnostics.html">series_diagnostics()</a></code> mostra
+os resíduos:</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_diagnostics.html">series_diagnostics</a></span><span class="op">(</span><span class="va">soja</span><span class="op">)</span><span class="op">$</span><span class="va">plots</span><span class="op">$</span><span class="va">residuals</span></span></code></pre></div>
 <div class="inline-figure"><img src="biomastats-livro_files/figure-html/diagnostico-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
-<p>O ajuste explica 98% da variação (R²), mas os
-resíduos são autocorrelacionados (Durbin-Watson = 1,03;
-Ljung-Box, p &lt; 0,001).
-Quando os resíduos dependem uns dos outros, os intervalos tendem a sair
-estreitos demais. Nesse caso, <code>bootstrap_type = "block"</code> reamostra blocos de
-anos consecutivos e produz intervalos mais realistas.</p>
-<p>Por fim, <code><a href="https://rdrr.io/pkg/biomastats/man/series_forecast.html">series_forecast()</a></code> prolonga o último regime:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">projecao</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/series_forecast.html">series_forecast</a></span><span class="op">(</span><span class="va">ajuste</span>, horizon <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">projecao</span><span class="op">$</span><span class="va">plot</span></span></code></pre></div>
-<div class="inline-figure"><img src="biomastats-livro_files/figure-html/projecao-1.png" alt="" width="100%" style="display: block; margin: auto;"></div>
-<p>A projeção supõe que o regime atual continue. Ela deve ser lida como um
-cenário, e não como uma previsão de mudanças futuras no uso da terra.</p>
 
 </div>
 </div>
@@ -236,7 +257,7 @@ cenário, e não como uma previsão de mudanças futuras no uso da terra.</p>
 <li><a class="nav-link" href="#lagoa-series"><span class="header-section-number">7</span> Séries temporais</a></li>
 <li><a class="nav-link" href="#associa%C3%A7%C3%A3o-entre-duas-s%C3%A9ries">Associação entre duas séries</a></li>
 <li><a class="nav-link" href="#regimes-e-pontos-de-mudan%C3%A7a">Regimes e pontos de mudança</a></li>
-<li><a class="nav-link" href="#diagn%C3%B3stico-e-proje%C3%A7%C3%A3o">Diagnóstico e projeção</a></li>
+<li><a class="nav-link" href="#o-ajuste-%C3%A9-v%C3%A1lido">O ajuste é válido?</a></li>
 </ul>
 
       <div class="book-extra">
@@ -254,7 +275,7 @@ cenário, e não como uma previsão de mudanças futuras no uso da terra.</p>
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Uso e cobertura da terra em R: guia do usuário" was written by Prof. Dr. Iuri E. P. Ferreira e equipe CeMECA – UFSCar Lagoa do Sino. It was last built on 29/10/2026.</p>
+    <p>"<strong>Bioma Stats</strong>: Uso e cobertura da terra em R: guia do usuário" was written by Prof. Dr. Iuri E. P. Ferreira e equipe CeMECA – UFSCar Lagoa do Sino. It was last built on 28/12/2026.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

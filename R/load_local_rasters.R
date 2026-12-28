@@ -108,7 +108,7 @@ load_local_rasters <- function(shape_path = NULL, folder, prefix = NULL, years =
       rowcol = TRUE, res = TRUE, stopOnError = FALSE, messages = FALSE))
     action <- if (aligned) "none" else if (same_crs) "resampled (nearest)" else "reprojected (nearest)"
     if (!aligned) w <- terra::project(w, template, method = "near")
-    w <- terra::mask(w, zone_t)
+    w <- terra::mask(w, zone_t, touches = FALSE)
     v <- terra::values(w, mat = FALSE)
     if (!is.null(nodata)) v[v %in% nodata] <- NA
     if (any(!is.na(v) & (!is.finite(v) | v != trunc(v)))) {

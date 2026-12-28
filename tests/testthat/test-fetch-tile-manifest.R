@@ -189,9 +189,11 @@ test_that("download_maps fetches one manifest for multiple missing years", {
     '"1985":[{"shareable_link":"https://example.org/1985",',
     '"file_name":"coverage-collection-7-frag-', fragment, '-year-1985.tif"}],',
     '"1986":[{"shareable_link":"https://example.org/1986",',
-    '"file_name":"coverage-collection-7-frag-', fragment, '-year-1986.tif"}],',
+    '"file_name":"coverage-collection-7-frag-', fragment, '-year-1986.tif",',
+    '"md5_checksum":"13181d8cc01e390bf64c9e4b0d7a79f3"}],',
     '"1987":[{"shareable_link":"https://example.org/1987",',
-    '"file_name":"coverage-collection-7-frag-', fragment, '-year-1987.tif"}]}}}'
+    '"file_name":"coverage-collection-7-frag-', fragment, '-year-1987.tif",',
+    '"md5_checksum":"13181d8cc01e390bf64c9e4b0d7a79f3"}]}}}'
   )
 
   local_mocked_bindings(
@@ -201,7 +203,7 @@ test_that("download_maps fetches one manifest for multiple missing years", {
     },
     download_public_gdrive_file = function(file_link, local_path) {
       calls$download <- calls$download + 1L
-      writeBin(charToRaw(file_link), local_path)
+      writeBin(charToRaw("tile"), local_path)
       invisible(local_path)
     },
     .package = "biomastats"

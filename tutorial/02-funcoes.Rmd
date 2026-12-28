@@ -9,7 +9,7 @@ seguinte, as análises se encadeiam naturalmente:
 ```
 área de estudo ─► load_rasters() ─► mapas ─┬─► get_area() ─┬─► class_diversity()
                                             │               └─► land_time_series() ─► series_*()
-                                            ├─► land_change() · land_to_graph() · fragment_metrics()
+                                            ├─► land_change() · land_intensity() · land_to_graph() · fragment_metrics()
                                             ├─► biomastats_metrics() ─► reclass_to_polygons() ─► land_connectivity()
                                             └─► connectivity_context()  (contexto ampliado)
 ```
@@ -30,7 +30,8 @@ Para a documentação completa, use `?nome_da_função` no R.
 | `download_mapbiomas()` | Baixa a coleção nacional, um arquivo por ano | pasta de destino |
 | `load_rasters_from_folder()` | Abre os mapas nacionais guardados em uma pasta | pasta da coleção |
 | `check_maps()` | Confere, baixa e junta por ano os recortes necessários | recortes e anos |
-| `download_maps()` | Baixa um recorte para um ou mais anos | recorte e anos |
+| `download_maps()` | Baixa um recorte para um ou mais anos e confere a integridade de cada arquivo (MD5) | recorte e anos |
+| `verify_maps()` | Confere a integridade dos recortes já guardados em uma pasta | pasta |
 | `fetch_tile_manifest()` | Consulta a lista de arquivos de um recorte na API do Bioma Stats | recorte |
 
 ## Áreas, mapas e classes {-}
@@ -49,16 +50,17 @@ Para a documentação completa, use `?nome_da_função` no R.
 |:--|:--|:--|
 | `class_diversity()` | Riqueza, Shannon, Pielou, Simpson, números de Hill e dominância por ano | `get_area()` |
 | `land_time_series()` | Separa as séries anuais das classes escolhidas | `get_area()$time_series` |
-| `series_correlation()` | Associação entre duas séries, com correção para autocorrelação | `land_time_series()` |
-| `series_fit_regime()` | Regimes contínuos com uma ou mais transições e intervalos bootstrap | `land_time_series()` |
+| `series_correlation()` | Associação entre séries, com correção para autocorrelação e testes múltiplos | `land_time_series()` |
+| `series_fit_regime()` | Regimes contínuos, teste do número de mudanças e intervalos das transições e das taxas | `land_time_series()` |
 | `series_diagnostics()` | Resíduos, autocorrelação e qualidade do ajuste | `series_fit_regime()` |
-| `series_forecast()` | Projeção do regime ajustado, com intervalo | `series_fit_regime()` |
+| `series_adequacy()` | Validade do ajuste: linearidade, sobreposição, resíduos e valores discrepantes | `series_fit_regime()` |
 
 ## Mudanças, paisagem e conectividade {-}
 
 | Função | O que faz | Recebe |
 |:--|:--|:--|
 | `land_change()` | Transições entre duas ou três datas: ganhos, perdas, saldos e diagrama | mapas |
+| `land_intensity()` | Intensidade anual das mudanças frente a uma referência uniforme, por intervalo, classe e conversão | mapas |
 | `land_to_graph()` | Adjacências entre classes, fronteiras e rede da paisagem | mapas |
 | `biomastats_metrics()` | Área, bordas, fragmentos e agregação por ano para as classes escolhidas | mapas |
 | `lulc_metrics()` | As mesmas métricas para um único mapa | um raster anual |

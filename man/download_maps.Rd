@@ -29,8 +29,18 @@ Invisibly returns the local file paths in the same order as \code{year}.
 }
 \description{
 Reuses valid local files before reading the cached tile manifest. For each
-missing year, one of the available links is selected at random and
-downloaded.
+missing year, the available copies are tried in random order until one passes
+the integrity check.
+}
+\details{
+\strong{Integrity.} The manifest records the MD5 checksum of each tile. The
+downloaded file is compared with it before entering \code{export_folder_path}; a
+copy that differs is discarded and the next one is tried (a single copy is
+downloaded twice before giving up). If no copy passes, the function stops and
+nothing is saved for that year. Copies without a recorded checksum are used
+last and reported in a warning. Files already in the folder are reused without
+a new check, so that the library also works offline; use \code{\link[=verify_maps]{verify_maps()}} to
+check them.
 }
 \examples{
 \dontrun{
@@ -39,4 +49,7 @@ download_maps(
   export_folder_path = "maps"
 )
 }
+}
+\seealso{
+\code{\link[=verify_maps]{verify_maps()}} to check files already downloaded.
 }

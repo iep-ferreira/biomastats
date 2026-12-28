@@ -56,6 +56,28 @@ test_that("load_local_rasters harmonizes, crops and masks a local collection", {
   expect_equal(wide$source$context_m, 100)
 })
 
+test_that("local folder and library routes give the same cells and areas", {
+  # Limite irregular: celulas so tocadas pelo limite, com centro fora, ficam NA.
+  dir <- withr::local_tempdir()
+  area <- system.file("shp", "UFSCar.shp", package = "biomastats")
+  r <- terra::rast(xmin = -48.57, xmax = -48.48, ymin = -23.63, ymax = -23.58,
+                   resolution = 0.00027, crs = "EPSG:4326")
+  terra::values(r) <- rep_len(c(3, 15, 39), terra::ncell(r))
+  terra::writeRaster(r, file.path(dir, "brasil_coverage_2020.tif"), datatype = "INT1U")
+  library_maps <- load_rasters(area, 2020, 2020, method = "library", import_folder_path = dir)
+  local_maps <- load_local_rasters(area, folder = dir, collection = 10)
+  cells <- function(m) {
+    d <- raster::as.data.frame(m$raster[[1]], xy = TRUE, na.rm = TRUE)
+    names(d) <- c("x", "y", "code")
+    d <- d[order(d$y, d$x), ]
+    rownames(d) <- NULL
+    d
+  }
+  expect_equal(cells(local_maps), cells(library_maps))
+  areas <- function(m) get_area(m, dec_places = 8)$aggregate_data$area_raw
+  expect_equal(areas(local_maps), areas(library_maps))
+})
+
 test_that("local maps feed the analysis functions with their dictionary", {
   dic <- class_dictionary(file = file.path(local_dir(), "legenda_sintetica.csv"))
   maps <- local_maps(dictionary = dic)

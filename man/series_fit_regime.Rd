@@ -7,15 +7,17 @@
 series_fit_regime(
   object,
   series,
-  model = c("segmented", "linear", "bent_cable", "prob_bent_uniform",
-    "prob_bent_logistic", "auto"),
+  model = c("auto", "segmented", "linear", "bent_cable", "prob_bent_uniform",
+    "prob_bent_logistic"),
   breaks = NULL,
   max_breaks = 3L,
-  criterion = c("AICc", "AIC", "BIC"),
+  criterion = c("test", "AICc", "AIC", "BIC"),
   min_separation = 3,
   bootstrap = 200L,
-  bootstrap_type = c("residual", "block"),
+  bootstrap_type = c("ar1", "residual", "block"),
+  rho = NULL,
   level = 0.95,
+  kernel_quantiles = c(0.05, 0.95),
   seed = NULL,
   language = c("pt", "en"),
   build_plot = TRUE
@@ -26,23 +28,42 @@ series_fit_regime(
 
 \item{series}{A single class code.}
 
-\item{model}{One model, or \code{"auto"} to compare all models by \code{criterion}.}
+\item{model}{Nature of the changes: \code{"auto"} (default) compares abrupt
+(\code{"segmented"}) and gradual models with the same number of transitions; naming
+one model fixes it.}
 
 \item{breaks}{Number of transitions. \code{NULL} (default) selects 0 to
-\code{max_breaks} by \code{criterion}; zero is the linear trend.}
+\code{max_breaks} by \code{criterion}; zero is the linear trend. A fixed number is not
+replaced by the test, which is only reported.}
 
 \item{max_breaks}{Largest number of transitions considered when \code{breaks = NULL}.}
 
-\item{criterion}{\code{"AICc"} (default), \code{"AIC"} or \code{"BIC"}.}
+\item{criterion}{How the number of transitions is chosen. \code{"test"} (default)
+uses the number supported by the detection test, which allows for serial
+correlation; the nature is then chosen by AICc. \code{"AICc"}, \code{"AIC"} and \code{"BIC"}
+choose number and nature together, but assume independent errors and tend to
+add transitions to autocorrelated series.}
 
 \item{min_separation}{Minimum distance in years between transition centres.}
 
-\item{bootstrap}{Number of bootstrap refits for change-point intervals.}
+\item{bootstrap}{Number of bootstrap refits for the intervals of the change
+points and rates, and of simulated series for the detection test. Zero skips
+both.}
 
-\item{bootstrap_type}{\code{"residual"} (i.i.d. residuals) or \code{"block"} (moving
-blocks of residuals, preserving short-range autocorrelation).}
+\item{bootstrap_type}{\code{"ar1"} (default and recommended for annual series:
+residual innovations with first-order serial correlation), \code{"residual"}
+(independent residuals) or \code{"block"} (moving blocks of residuals). The last two
+are kept for comparison and give narrower intervals than their nominal level
+when the series is autocorrelated.}
 
-\item{level}{Confidence level for the change points.}
+\item{rho}{First-order correlation of the errors, between 0 and 1. \code{NULL}
+(default) estimates it from the series; a value allows sensitivity analysis.}
+
+\item{level}{Confidence level of the intervals.}
+
+\item{kernel_quantiles}{Two quantiles of the random threshold that delimit a
+gradual transition, such as \code{c(.05, .95)} (default) or \code{c(.10, .90)}. Their
+distance is its duration.}
 
 \item{seed}{Optional reproducibility seed.}
 
@@ -53,19 +74,40 @@ blocks of residuals, preserving short-range autocorrelation).}
 \value{
 A \code{biomastats_series_fit} object with \code{model_table} (all candidates),
 \code{coefficients}, \code{fitted}, \code{curve} (model evaluated on a dense interior grid,
-without creating observations), \code{change_points} (point estimate, bootstrap
-interval, scale, 10--90 percent transition band and slopes per transition),
+without creating observations), \code{change_points} (centre, scale, start
+and end of the transition as threshold quantiles, their distance \code{duration},
+\code{nature}, slopes before and after and slope change, with intervals; the nature
+is \code{"abrupt"} when the duration is shorter than two years, which annual maps do
+not resolve),
+\code{regimes} (slope and mean rate of the fitted curve in each regime, with intervals),
+\code{detection} (test of k against more changes, allowing for serial correlation),
+\code{autocorrelation} (estimated correlation, its upper 80 percent limit and the
+error standard deviation; the limit is used in the detection test and in the
+bootstrap, which would otherwise be too optimistic),
 \code{kernels} (recovered threshold density and CDF per transition),
-\code{transition_bands}, \code{bootstrap}, dictionary, metadata, \code{plot} and
-\code{interval_plot}. Transition bands are threshold quantiles, not confidence
-intervals. Information criteria count coefficients, centres, scales and
-variance. Bootstrap intervals are conditional on the number of transitions.
+\code{transition_bands}, \code{bootstrap} and \code{bootstrap_regimes} (replicates), dictionary, metadata, \code{plot},
+\code{interval_plot} and \code{rate_plot}. Transition bands are threshold quantiles, not
+confidence intervals. Information criteria count coefficients, centres, scales
+and variance. The residual variance divides by n - K - 2, the degrees of
+freedom of the linear model for given transitions; the uncertainty of the
+transitions enters through their re-estimation in every bootstrap series.
+Bootstrap intervals are conditional on the model and number of transitions.
+When transitions overlap, the slope between two centres is a coefficient and
+not an observed rate: use \code{mean_rate}, the mean rate of the fitted curve.
+Two overlapping changes of opposite sign can draw the same curve as two shorter
+and separate ones; the separate version is then reported.
 }
 \description{
 Fits one selected series at a time. \code{segmented} is a continuous broken-stick;
 \code{bent_cable} is the quadratic bent-cable of Chiu and Lockhart;
 \code{prob_bent_uniform} and \code{prob_bent_logistic} are expected bent-cables with
 uniform (U-BC) and logistic (L-BC) random thresholds (Ferreira and Zocchi,
-2020). The quadratic bent-cable and U-BC share the same mean function; U-BC
-additionally reports the recovered threshold kernel.
+2020). The quadratic bent-cable and U-BC are the same model: both report
+the uniform kernel, constant between \code{tau - scale} and \code{tau + scale}.
+}
+\details{
+By default two questions are answered in sequence. First, how many changes the
+series has, by a test that allows for serial correlation (\code{criterion}). Then,
+with that number, whether the changes are abrupt or gradual, by comparing the
+models with AICc (\code{model = "auto"}).
 }

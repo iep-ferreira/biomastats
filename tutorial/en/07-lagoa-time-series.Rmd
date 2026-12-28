@@ -29,59 +29,89 @@ assoc <- correlation$association
 
 On annual differences, the correlation between soybean and pasture is
 r = `r num(assoc$estimate, 2)` (p = `r num(assoc$p_value, 2)`; corrected p =
-`r num(assoc$p_serial, 2)`). In other words, the replacement of one class by the
-other is clear in the levels, over several years, but their year-to-year
-changes do not move together.
+`r num(assoc$p_serial, 2)`). In other words, in this 12.5 km² hexagon the
+replacement of one class by the other shows in the levels, over several years,
+but there is no evidence of a linear association between their year-to-year
+changes. The result holds for this area: in another study area, such as the farm
+alone, the association may differ.
+
+When many classes are compared, some pairs look associated by chance. Without
+chosen classes, the function tests all pairs and adjusts the p-values for
+multiple testing with the Holm method (`p_adjust = "holm"`), which does not
+require independent tests:
+
+```{r correlation-pairs, fig.height=5}
+pairs <- series_correlation(series, transformation = "difference", language = "en")
+pairs$association[c("series_x", "series_y", "estimate", "p_serial", "p_adjusted")]
+pairs$plots$matrix
+```
+
+The adjustment only considers the pairs in the same call. Nor does it correct an
+effect specific to these data: because the total area is constant, one class can
+only gain what another loses, which favours negative correlations.
 
 ## Regimes and change points {-}
 
-`series_fit_regime()` fits a continuous curve with transitions between regimes.
-The probabilistic bent-cable model estimates when each transition happens and
-how long it lasts, with bootstrap confidence intervals:
+`series_fit_regime()` describes the series as linear regimes joined by transitions.
+The function decides two things, in this order: how many transitions there are, by a
+test that allows for serial correlation (`criterion = "test"`), and whether they are
+abrupt or gradual, by AICc (`model = "auto"`). The intervals come from a bootstrap
+that also allows for serial correlation (`bootstrap_type = "ar1"`, the recommended
+one). These are the defaults. For forest formation:
 
-```{r regime, fig.height=5.5}
-fit <- series_fit_regime(series, 39, model = "prob_bent_logistic",
-                         bootstrap = 200, seed = 1, language = "en")
+```{r regime, fig.height=5}
+fit <- series_fit_regime(series, 3, bootstrap = 200, seed = 1, language = "en")
 fit$plot
 ```
 
 ```{r echo=FALSE}
-pc <- fit$change_points
+pc <- fit$change_points; rg <- fit$regimes
 tabela(data.frame(Transition = pc$transition, Year = pc$estimate, `95% CI lower` = pc$conf_low,
-                  `95% CI upper` = pc$conf_high, `Rate before (km²/yr)` = pc$slope_before,
-                  `Rate after (km²/yr)` = pc$slope_after, check.names = FALSE), 2)
+                  `95% CI upper` = pc$conf_high, `Duration (years)` = pc$duration,
+                  `Change of rate (km²/yr)` = pc$slope_change, check.names = FALSE), 2)
 ```
 
-The soybean story has three transitions, all between `r floor(min(pc$estimate))`
-and `r ceiling(max(pc$estimate))`: first a rapid expansion of
-`r num(pc$slope_after[1], 1)` km² per year, then a contraction and, from
-`r round(pc$estimate[3])` on, slow growth. With `model = "auto"`, the function
-compares the available models by AICc and picks the most suitable one.
+The test supports `r fit$breaks` transitions. `regimes` gives the mean rate of each
+period, with its interval:
 
-## Diagnostics and projection {-}
-
-```{r diagnostics, fig.height=4}
-diagnostics <- series_diagnostics(fit)
-diagnostics$plots$acf
+```{r rates, fig.height=3.5}
+fit$rate_plot
 ```
 
 ```{r include=FALSE}
-q <- diagnostics$quality
+i <- which.min(rg$mean_rate)
 ```
 
-The fit explains `r num(100 * q$r_squared, 0)`% of the variation (R²), but the
-residuals are autocorrelated (Durbin-Watson = `r num(q$durbin_watson, 2)`;
-Ljung-Box, `r if (q$ljung_box_p_value < 0.001) "p < 0.001" else paste("p =", num(q$ljung_box_p_value, 3))`).
-When residuals depend on each other, intervals tend to come out too narrow. In
-that case, `bootstrap_type = "block"` resamples blocks of consecutive years and
-produces more realistic intervals.
+The loss was concentrated between `r round(rg$start[i])` and `r round(rg$end[i])`, at
+`r num(-rg$mean_rate[i], 2)` km² per year. In the other periods, the rate does not differ
+from zero.
 
-Finally, `series_forecast()` extends the last regime:
+The duration is the distance between two quantiles of the random threshold of the
+transition, 5% and 95% by default; `kernel_quantiles = c(.10, .90)` uses others. In
+abrupt transitions such as these, it is zero.
 
-```{r projection, fig.height=4.5}
-projection <- series_forecast(fit, horizon = 5)
-projection$plot
+## Is the fit valid? {-}
+
+`series_adequacy()` checks whether the regimes are close to linear, the transitions
+do not overlap, the residuals behave well and there are no outliers:
+
+```{r validity}
+series_adequacy(fit)$message
 ```
 
-The projection assumes the current regime continues. Read it as a scenario,
-not as a prediction of future land use change.
+The years listed depart from the curve and are worth checking on the map. For
+soybean, the result is different:
+
+```{r validity-soybean}
+soybean <- series_fit_regime(series, 39, bootstrap = 200, seed = 1, language = "en")
+series_adequacy(soybean)$message
+```
+
+The soybean area rises and falls several times, and the departures last for many
+years. The test supports no transition, but this does not mean that soybean grew
+linearly: the series does not allow a decision. `series_diagnostics()` shows the
+residuals:
+
+```{r diagnostics, fig.height=4}
+series_diagnostics(soybean)$plots$residuals
+```

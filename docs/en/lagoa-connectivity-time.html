@@ -123,7 +123,7 @@
 loss of habitat (dA) with the loss of connected area (dECA), like Makurhini’s
 <code>MK_dECA()</code>. When dECA falls more than dA, connectivity is being lost faster than
 habitat:</p>
-<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">polygon_series</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/reclass_to_polygons.html">reclass_to_polygons</a></span><span class="op">(</span><span class="va">metrics</span>, years <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1985</span>, <span class="fl">2004</span>, <span class="fl">2024</span><span class="op">)</span>, save_shp <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/connectivity_change.html">connectivity_change</a></span><span class="op">(</span><span class="va">polygon_series</span>, max_dist <span class="op">=</span> <span class="fl">300</span>, metric_patch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"IIC"</span>, <span class="st">"PC"</span><span class="op">)</span>,</span>
 <span>  p_ref <span class="op">=</span> <span class="fl">0.05</span>, d_ref <span class="op">=</span> <span class="fl">300</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
@@ -182,7 +182,7 @@ habitat:</p>
 the years, and <code>map_plot</code> the importance of fragments in each year. With
 <code>animate = TRUE</code> and the gganimate package, <code>animation</code> shows the same map year
 by year:</p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/connectivity_change.html">connectivity_change</a></span><span class="op">(</span><span class="va">polygon_series</span>, max_dist <span class="op">=</span> <span class="fl">300</span>, metric_patch <span class="op">=</span> <span class="st">"PC"</span>,</span>
 <span>  link_importance <span class="op">=</span> <span class="cn">TRUE</span>, animate <span class="op">=</span> <span class="cn">TRUE</span>, language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
 <span><span class="fu">gganimate</span><span class="fu">::</span><span class="fu"><a href="https://gganimate.com/reference/animate.html">animate</a></span><span class="op">(</span><span class="va">change</span><span class="op">$</span><span class="va">animation</span>, fps <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
@@ -192,7 +192,7 @@ by year:</p>
 <p><code><a href="https://rdrr.io/pkg/biomastats/man/as_makurhini.html">as_makurhini()</a></code> prepares the arguments of <code>MK_dPCIIC()</code>, <code>MK_dECA()</code> and
 <code>MK_ProtConn()</code> with the same fragments, areas, boundary, distances and k
 calibration, and with <code>run = TRUE</code> runs Makurhini when it is installed:</p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/as_makurhini.html">as_makurhini</a></span><span class="op">(</span><span class="va">connectivity_pc</span>, <span class="st">"dPCIIC"</span>, run <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">protconn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/as_makurhini.html">as_makurhini</a></span><span class="op">(</span><span class="va">connectivity_pc</span>, <span class="st">"ProtConn"</span>, protected <span class="op">=</span> <span class="va">protected_areas</span>,</span>
 <span>                         run <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -225,7 +225,7 @@ calibration, and with <code>run = TRUE</code> runs Makurhini when it is installe
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-10-29.</p>
+    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-12-28.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

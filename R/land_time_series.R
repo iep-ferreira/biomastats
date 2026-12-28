@@ -2,7 +2,7 @@
 #'
 #' Creates a reusable analytical object from [get_area()]. It preserves the
 #' dictionary, units and metadata. Use [series_correlation()],
-#' [series_fit_regime()], [series_diagnostics()] and [series_forecast()] for
+#' [series_fit_regime()], [series_diagnostics()] and [series_adequacy()] for
 #' separate analytical stages.
 #' @param data `get_area(obj)$time_series`, the complete `get_area()` result, or
 #'   its `aggregate_data` table.

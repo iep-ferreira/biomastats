@@ -11,6 +11,14 @@
 #'   [circle_coords()], [square_coords()] and [hexagon_coords()], so the
 #'   polygon has the same size and proportions on the ground at any latitude.
 #'   It is returned and written in WGS84 (EPSG:4326).
+#'
+#'   The polygon is also written as `polygon.shp` in the temporary folder of the
+#'   R session, where [load_rasters()] and [load_lulc()] find it when no study
+#'   area is given. A new call replaces it, sessions running at the same time do
+#'   not share it, and it is removed when the session ends. To reuse a study
+#'   area later or in parallel workers, save it with
+#'   `sf::st_write(area$polygon, "area.gpkg")` and pass its path, or pass
+#'   `area$polygon` itself.
 #' @importFrom sf st_crs st_write st_set_crs
 #' @export
 #'
@@ -47,17 +55,30 @@ make_polygon <- function(lat = NULL, lon = NULL, size = NULL, shape = c("circle"
   # Set the coordinate reference system (CRS)
   sf_object <- sf::st_set_crs(poly_sf, 4326)
 
-  sys_path <- system.file(package = "biomastats")
+  # Working copy for load_rasters() and load_lulc(), replaced at each call. The
+  # process id separates forked processes, which share tempdir().
+  folder <- file.path(tempdir(), paste0("biomastats-", Sys.getpid()))
+  dir.create(folder, showWarnings = FALSE, recursive = TRUE)
+  session_path <- file.path(folder, "polygon.shp")
+  sf::st_write(sf_object, session_path, delete_layer = TRUE, quiet = TRUE)
+  .session_area$path <- session_path
 
-  download_path <- file.path(sys_path, "shp/polygon.shp")
-
-  # Export the shapefile
-  sf::st_write(sf_object, download_path , delete_layer = TRUE)
-
-  message("Shapefile created")
-  message("Shapefile stored in ./shp as polygon.shp")
-  cat("biomastats directory: ", sys_path)
+  message("Polygon stored for this R session in ", session_path)
 
   # Return the created buffer
   return(list("polygon" = sf_object))
+}
+
+# Path of the last polygon drawn in this R session. A forked process starts with
+# the polygon of its parent and keeps its own after calling make_polygon().
+.session_area <- new.env(parent = emptyenv())
+
+# Study area used when none is given: the last make_polygon() of the session.
+.session_area_file <- function() {
+  path <- .session_area$path
+  if (is.null(path) || !file.exists(path)) {
+    stop("Nenhuma area de estudo: informe shape_path (arquivo ou objeto sf) ou crie a area ",
+         "com make_polygon() nesta sessao do R.", call. = FALSE)
+  }
+  path
 }

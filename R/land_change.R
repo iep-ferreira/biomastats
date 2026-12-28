@@ -74,6 +74,7 @@
 #' @references
 #' Pontius e Millones (2011), decomposicao de diferencas entre mapas:
 #' \doi{10.1080/01431161.2011.552923}.
+#' @seealso [land_intensity()] para a intensidade anual das mudancas.
 #' @md
 #' @examples
 #' \dontrun{
@@ -86,61 +87,30 @@
 #' @export
 land_change <- function(data, years = NULL, language = c("pt", "en"), build_plot = TRUE) {
   language <- match.arg(language)
-  integers <- function(x) is.numeric(x) && length(x) > 0L &&
-    all(is.finite(x) & x == trunc(x))
-  if (!is.list(data) || !all(c("raster", "time_range", "collection") %in% names(data))) {
-    stop("data deve ser o objeto de load_rasters: raster, time_range e collection.")
-  }
-  tr <- data$time_range
-  if (!integers(tr) || length(tr) != 2L || tr[1] > tr[2] ||
-      !is.list(data$raster) || length(data$raster) != diff(tr) + 1L) {
-    stop("time_range e raster devem definir um mapa por ano.")
-  }
-  collection <- .biomastats_collection(data$collection)
-  if (is.null(years) && diff(tr) %in% c(1, 2)) years <- seq.int(tr[1], tr[2])
-  if (!integers(years) || !length(years) %in% c(2L, 3L) || anyDuplicated(years) ||
-      any(years < tr[1] | years > tr[2])) stop("years deve selecionar dois ou tres anos distintos disponiveis.")
-  years <- sort(years)
   if (!is.logical(build_plot) || length(build_plot) != 1L || is.na(build_plot)) {
     stop("build_plot deve ser logico escalar.")
   }
-  maps <- data$raster[years - tr[1] + 1L]
-  if (!all(vapply(maps, inherits, logical(1), what = "RasterLayer"))) {
-    stop("raster deve conter objetos RasterLayer.")
-  }
-  template <- maps[[1]]
+  cells <- .land_change_cells(data, years, function(years, tr) {
+    if (is.null(years) && diff(tr) %in% c(1, 2)) years <- seq.int(tr[1], tr[2])
+    if (!length(years) %in% c(2L, 3L)) stop("years deve selecionar dois ou tres anos distintos disponiveis.")
+    years
+  })
+  years <- cells$years
+  collection <- cells$collection
+  template <- cells$template
   crs <- sf::st_crs(template)
-  if (is.na(crs)) stop("Raster sem CRS; necessario para calcular area.")
-  # Tolerance of 1e-6 cell: years that raster wrote to disk during load_rasters()
-  # differ from in-memory years by ~1e-14 degrees in the extent, on the same grid.
-  aligned <- vapply(maps, function(r) !is.na(sf::st_crs(r)) &&
-    raster::compareRaster(template, r, extent = TRUE, rowcol = TRUE, crs = TRUE,
-      res = TRUE, orig = TRUE, rotation = TRUE, tolerance = 1e-6,
-      stopiffalse = FALSE, showwarning = FALSE), logical(1))
-  if (!all(aligned) || raster::rotated(template)) {
-    stop("Rasters devem ter a mesma grade, extensao, resolucao e CRS, sem rotacao.")
-  }
-  values <- do.call(cbind, lapply(maps, raster::getValues))
-  if (any(!is.na(values) & (!is.finite(values) | values != trunc(values)))) {
-    stop("Os mapas devem conter codigos inteiros ou NA.")
-  }
-  common <- rowSums(is.na(values)) == 0L
-  if (!any(common)) stop("Nenhum pixel valido comum aos anos selecionados.")
-  area <- .land_change_cell_area(template)
-  coverage <- data.frame(year = years, total_pixels = nrow(values),
-    valid_pixels = colSums(!is.na(values)), common_pixels = sum(common),
-    excluded_valid_pixels = colSums(!is.na(values)) - sum(common),
-    valid_area_ha = colSums((!is.na(values)) * area), common_area_ha = sum(area[common]))
-  selected <- values[common, , drop = FALSE]
-  codes <- sort(unique(as.vector(selected)))
-  dictionary <- .biomastats_dictionary(collection, codes, data$class_dictionary)
+  coverage <- cells$coverage
+  selected <- cells$values
+  area <- cells$area
+  codes <- cells$dictionary$code
+  dictionary <- cells$dictionary
   key <- apply(selected, 1, paste, collapse = ":")
   keys <- unique(key)
   first <- match(keys, key)
   trajectories <- as.data.frame(selected[first, , drop = FALSE])
   names(trajectories) <- paste0("code_", years)
   trajectories$pixels <- tabulate(match(key, keys), nbins = length(keys))
-  trajectories$area_ha <- as.numeric(rowsum(area[common], match(key, keys), reorder = FALSE))
+  trajectories$area_ha <- as.numeric(rowsum(area, match(key, keys), reorder = FALSE))
   order_args <- unname(trajectories[paste0("code_", years)])
   trajectories <- trajectories[do.call(order, order_args), , drop = FALSE]
   rownames(trajectories) <- NULL
@@ -217,6 +187,58 @@ land_change <- function(data, years = NULL, language = c("pt", "en"), build_plot
     interval_metrics = interval_metrics, trajectory_metrics = trajectory_metrics,
     coverage = coverage, node_metrics = node_metrics, graph = graph, plot_data = plot_data), plots),
     class = c("biomastats_land_change", "list"))
+}
+
+# Validated cells shared by land_change() and land_intensity(): codes of the
+# selected years on the complete-case mask, with geodesic areas in hectares.
+# `choose` resolves the default years and the number of dates of each analysis.
+.land_change_cells <- function(data, years, choose) {
+  integers <- function(x) is.numeric(x) && length(x) > 0L &&
+    all(is.finite(x) & x == trunc(x))
+  if (!is.list(data) || !all(c("raster", "time_range", "collection") %in% names(data))) {
+    stop("data deve ser o objeto de load_rasters: raster, time_range e collection.")
+  }
+  tr <- data$time_range
+  if (!integers(tr) || length(tr) != 2L || tr[1] > tr[2] ||
+      !is.list(data$raster) || length(data$raster) != diff(tr) + 1L) {
+    stop("time_range e raster devem definir um mapa por ano.")
+  }
+  collection <- .biomastats_collection(data$collection)
+  years <- choose(years, tr)
+  if (!integers(years) || anyDuplicated(years) || any(years < tr[1] | years > tr[2])) {
+    stop("years deve selecionar anos inteiros, distintos e disponiveis.")
+  }
+  years <- sort(years)
+  maps <- data$raster[years - tr[1] + 1L]
+  if (!all(vapply(maps, inherits, logical(1), what = "RasterLayer"))) {
+    stop("raster deve conter objetos RasterLayer.")
+  }
+  template <- maps[[1]]
+  if (is.na(sf::st_crs(template))) stop("Raster sem CRS; necessario para calcular area.")
+  # Tolerance of 1e-6 cell: years that raster wrote to disk during load_rasters()
+  # differ from in-memory years by ~1e-14 degrees in the extent, on the same grid.
+  aligned <- vapply(maps, function(r) !is.na(sf::st_crs(r)) &&
+    raster::compareRaster(template, r, extent = TRUE, rowcol = TRUE, crs = TRUE,
+      res = TRUE, orig = TRUE, rotation = TRUE, tolerance = 1e-6,
+      stopiffalse = FALSE, showwarning = FALSE), logical(1))
+  if (!all(aligned) || raster::rotated(template)) {
+    stop("Rasters devem ter a mesma grade, extensao, resolucao e CRS, sem rotacao.")
+  }
+  values <- do.call(cbind, lapply(maps, raster::getValues))
+  if (any(!is.na(values) & (!is.finite(values) | values != trunc(values)))) {
+    stop("Os mapas devem conter codigos inteiros ou NA.")
+  }
+  common <- rowSums(is.na(values)) == 0L
+  if (!any(common)) stop("Nenhum pixel valido comum aos anos selecionados.")
+  area <- .land_change_cell_area(template)
+  coverage <- data.frame(year = years, total_pixels = nrow(values),
+    valid_pixels = colSums(!is.na(values)), common_pixels = sum(common),
+    excluded_valid_pixels = colSums(!is.na(values)) - sum(common),
+    valid_area_ha = colSums((!is.na(values)) * area), common_area_ha = sum(area[common]))
+  selected <- values[common, , drop = FALSE]
+  dictionary <- .biomastats_dictionary(collection, sort(unique(as.vector(selected))), data$class_dictionary)
+  list(years = years, collection = collection, template = template, coverage = coverage,
+       values = selected, area = area[common], dictionary = dictionary)
 }
 
 # Same cell areas as get_area(), in the cell order of raster::getValues().

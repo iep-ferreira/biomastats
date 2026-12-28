@@ -15,7 +15,8 @@
 #' skipped and reported in `metadata$status`; when no year can be read the
 #' function warns and returns `NULL`, so later analyses are not affected.
 #' @param shape_path Path of the study-area shapefile (or an `sf` object);
-#'   `NULL` uses the package example polygon.
+#'   `NULL` uses the last polygon drawn by [make_polygon()] in the current R
+#'   session.
 #' @param source Land-cover source; currently `"esa_worldcover"`.
 #' @param years Years to load (2020 and/or 2021).
 #' @param timeout Seconds to wait for each remote response; default 5
@@ -42,7 +43,7 @@ load_lulc <- function(shape_path = NULL, source = c("esa_worldcover"), years = c
     stop("context_m deve ser uma distancia nao negativa em metros.")
   }
   timeout <- .layer_timeout(timeout)
-  if (is.null(shape_path)) shape_path <- system.file("shp", "polygon.shp", package = "biomastats")
+  if (is.null(shape_path)) shape_path <- .session_area_file()
   years <- sort(unique(as.integer(years)))
   versions <- c("2020" = "v100", "2021" = "v200")
   if (!length(years) || any(!as.character(years) %in% names(versions)))

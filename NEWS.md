@@ -1,6 +1,81 @@
-# biomastats (desenvolvimento)
+# biomastats 2.1.1
 
-* Início do ciclo após a 2.1.0 (versão 2.1.0.9000).
+Análise de intensidade das mudanças, inferência sobre as mudanças estruturais das
+séries, testes múltiplos e correções na área de estudo (PR #19).
+
+* Nova função `land_intensity()`: análise de intensidade das mudanças (Aldwaik e
+  Pontius 2012) nos níveis de intervalo, categoria e transição, para dois ou mais
+  anos, com intervalos de durações diferentes e teste de estacionariedade. Seis
+  gráficos: linha do tempo, estacionariedade, intensidades espelhadas, mosaico de
+  tamanho e intensidade, matriz de todas as conversões e classe em destaque
+  (observado e uniforme). A coluna `tolerated_error_percent` traz a menor
+  porcentagem de erro de classificação que anularia cada padrão (Aldwaik e Pontius
+  2013), medida da força da evidência. Tabelas e gráficos em português ou inglês,
+  com nomes de colunas e códigos fixos. Resultados iguais aos do OpenLand (Exavier
+  e Zeilhofer 2020) em 420 valores, com diferença máxima de 1e-14.
+* `series_correlation()` testa vários pares na mesma chamada e ajusta os
+  p-valores para testes múltiplos. Sem `series_x` e `series_y`, compara todos os
+  pares de classes; também aceita um conjunto de classes ou uma classe contra
+  várias. `p_adjust` aceita `"holm"` (padrão) e `"BY"` (Benjamini-Yekutieli), válidos
+  sob qualquer dependência; Benjamini-Hochberg não é aceito, pois os pares
+  compartilham classes e as áreas têm soma constante. O ajuste usa `p_serial` em Pearson e
+  `p_value` em Spearman e Kendall; a tabela ganha `p_adjusted`, e `multiplicity`
+  registra o método e o número de testes. Novo gráfico `plots$matrix`.
+* A comparação de um único par não muda: mesmos argumentos, resultados e
+  gráficos.
+* **Mudança de comportamento.** `series_forecast()` foi retirada. A série de áreas
+  sustenta a descrição das mudanças passadas, não a previsão: em testes com anos não
+  usados no ajuste, a projeção errou mais do que repetir a última área.
+* **Mudança de comportamento.** A busca de `series_fit_regime()` parte de uma grade
+  anual, com escalas independentes por transição, usa a derivada exata e não depende
+  mais da unidade da área. Antes ela podia parar cedo em áreas pequenas, o que mudava
+  o modelo escolhido e deixava intervalos bootstrap artificialmente estreitos.
+  Quando duas transições graduais sobrepostas, de sinais opostos, desenham a mesma
+  curva que duas separadas, a versão separada é a apresentada. Ajustes de versões
+  anteriores podem mudar.
+* `series_fit_regime()` ganha inferência sobre as mudanças. `detection` testa o número
+  de transições, abruptas ou graduais, considerando a autocorrelação. `change_points`
+  traz também o início, o fim e a duração de cada transição (distância entre os
+  quantis de `kernel_quantiles` do limiar aleatório, por padrão 5% e 95%), a sua
+  natureza (abrupta ou gradual) e a mudança de inclinação, com intervalos.
+  `regimes` traz a inclinação e a taxa média de cada regime, e `rate_plot` as mostra.
+  `rho` fixa a autocorrelação em análises de sensibilidade.
+* O kernel do limiar passa a ser desenhado também para o `bent_cable` quadrático, que
+  corresponde a um limiar uniforme (Ferreira e Zocchi, 2020).
+* **Mudança de comportamento.** A faixa de transição do gráfico e de `transition_bands`
+  passa a ir de 5% a 95% do limiar (antes, de 10% a 90%). A curva ajustada não muda.
+  `kernel_quantiles = c(.10, .90)` recupera a faixa anterior.
+* **Mudança de comportamento.** O padrão de `series_fit_regime()` passa a ser
+  `criterion = "test"` e `model = "auto"` (antes, `"AICc"` e `"segmented"`): o teste
+  define o número de transições e, em seguida, o AICc escolhe a natureza, abrupta ou
+  gradual. `criterion = "AICc"` recupera o critério anterior. O bootstrap padrão, e
+  recomendado, passa a ser `bootstrap_type = "ar1"`, com erros autocorrelacionados;
+  `"block"` e `"residual"` continuam disponíveis.
+* Nova função `series_adequacy()`: indica se o ajuste é válido, deve ser interpretado
+  com cautela ou não é válido, a partir da linearidade dos regimes, da sobreposição de
+  transições, dos resíduos, da autocorrelação e dos valores discrepantes.
+* Correção: `load_local_rasters()` e `load_rasters(method = "http")` mascaram
+  pelo centro das células, como documentado e como nas vias de ladrilhos e
+  biblioteca. Antes incluíam células apenas tocadas pelo limite da área, o que
+  aumentava as áreas e podia mudar as métricas na borda (cerca de 4% a mais de
+  células na fazenda Lagoa do Sino). Objetos gerados por essas vias na 2.1.0
+  devem ser recalculados.
+* `download_maps()`, e com ela `load_rasters(method = "download")`, confere o MD5
+  de cada ladrilho com o registrado no manifesto antes de gravá-lo na biblioteca. A
+  cópia diferente é descartada e a próxima é tentada (se só há uma, ela é baixada
+  mais uma vez); se nenhuma confere, a função para com erro e nada é gravado para
+  aquele ano. Cópias sem MD5 no manifesto são usadas por último, com aviso. Antes,
+  bastava o arquivo existir e não estar vazio.
+* Nova função `verify_maps()`: confere com o manifesto os ladrilhos já guardados em
+  uma pasta, como os baixados por versões anteriores.
+* **Mudança de comportamento.** `make_polygon()` grava `polygon.shp` na pasta
+  temporária da sessão do R, e não mais na pasta do pacote instalado. A chamada
+  automática continua: sem área informada, `load_rasters()` e `load_lulc()` usam o
+  último polígono criado na sessão. A função deixa de exigir permissão de escrita
+  na biblioteca, e sessões simultâneas não leem mais a área umas das outras. Sem
+  um polígono na sessão, essas funções param com erro, em vez de usar o polígono
+  de exemplo. Para reutilizar a área em outra sessão ou em processos paralelos,
+  salve-a com `sf::st_write()` e informe o caminho.
 
 # biomastats 2.1.0
 

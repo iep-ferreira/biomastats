@@ -99,3 +99,6 @@ saveRDS(mudancas, "mudancas.rds")
 Pontius e Millones (2011), decomposicao de diferencas entre mapas:
 \doi{10.1080/01431161.2011.552923}.
 }
+\seealso{
+\code{\link[=land_intensity]{land_intensity()}} para a intensidade anual das mudancas.
+}

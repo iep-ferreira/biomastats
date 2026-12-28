@@ -130,7 +130,7 @@ into a cost surface: each class gets a cost per metre travelled (1 equals
 Euclidean distance), and <code>Inf</code> makes the class a barrier. The values below are
 only illustrative; in practice they come from the literature or from experts on
 the species of interest:</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">costs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"3"</span> <span class="op">=</span> <span class="fl">1</span>, <span class="st">"4"</span> <span class="op">=</span> <span class="fl">1</span>, <span class="st">"11"</span> <span class="op">=</span> <span class="fl">2</span>, <span class="st">"12"</span> <span class="op">=</span> <span class="fl">3</span>, <span class="st">"9"</span> <span class="op">=</span> <span class="fl">5</span>, <span class="st">"21"</span> <span class="op">=</span> <span class="fl">8</span>, <span class="st">"15"</span> <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>           <span class="st">"20"</span> <span class="op">=</span> <span class="fl">20</span>, <span class="st">"39"</span> <span class="op">=</span> <span class="fl">20</span>, <span class="st">"41"</span> <span class="op">=</span> <span class="fl">20</span>, <span class="st">"25"</span> <span class="op">=</span> <span class="fl">50</span>, <span class="st">"24"</span> <span class="op">=</span> <span class="fl">100</span>, <span class="st">"33"</span> <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span><span class="va">resistance</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/resistance_surface.html">resistance_surface</a></span><span class="op">(</span><span class="va">maps</span>, year <span class="op">=</span> <span class="fl">2024</span>, resistance <span class="op">=</span> <span class="va">costs</span>, default <span class="op">=</span> <span class="fl">20</span>,</span>
@@ -142,7 +142,7 @@ the species of interest:</p>
 the least accumulated cost from edge to edge between fragments, and the matrix
 goes into <code><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity()</a></code> in place of Euclidean distance. Thresholds are
 then given in cost units:</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cost</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/cost_distance.html">cost_distance</a></span><span class="op">(</span><span class="va">polygons</span>, <span class="va">resistance</span><span class="op">)</span></span>
 <span><span class="va">connectivity_cost</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity</a></span><span class="op">(</span><span class="va">polygons</span>, max_dist <span class="op">=</span> <span class="fl">1500</span>, distance <span class="op">=</span> <span class="va">cost</span>,</span>
 <span>  metric_patch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"IIC"</span>, <span class="st">"PC"</span><span class="op">)</span>, build_plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
@@ -155,7 +155,7 @@ and <code>Distance</code> tables of <code><a href="https://rdrr.io/pkg/Makurhini
 <p>With <code>link_importance = TRUE</code>, each link gets the drop of the index when it alone
 is removed. Links with an alternative path of equal cost are worth zero; the
 highest values mark the irreplaceable links of the network:</p>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">connectivity_links</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/biomastats/man/land_connectivity.html">land_connectivity</a></span><span class="op">(</span><span class="va">polygons</span>, max_dist <span class="op">=</span> <span class="fl">300</span>,</span>
 <span>  metric_patch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"IIC"</span>, <span class="st">"PC"</span><span class="op">)</span>, p_ref <span class="op">=</span> <span class="fl">0.05</span>, d_ref <span class="op">=</span> <span class="fl">300</span>, link_importance <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  language <span class="op">=</span> <span class="st">"en"</span><span class="op">)</span></span>
@@ -190,7 +190,7 @@ highest values mark the irreplaceable links of the network:</p>
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-10-29.</p>
+    <p>"<strong>Bioma Stats</strong>: Land use and land cover in R: user guide" was written by Prof. Dr. Iuri E. P. Ferreira and the CeMECA team – UFSCar Lagoa do Sino. It was last built on 2026-12-28.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

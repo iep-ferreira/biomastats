@@ -69,7 +69,9 @@
   out$transition_bands <- if (nrow(cp) && .regime_has_scale(f$model))
     data.frame(transition = cp$transition, lower = cp$band_low, upper = cp$band_high) else
     data.frame(transition = integer(), lower = numeric(), upper = numeric())
-  if (f$model %in% c("prob_bent_uniform", "prob_bent_logistic")) {
+  # The slope of the ramp is the CDF of the threshold (Ferreira and Zocchi, 2020, Eq. 12):
+  # the quadratic bent-cable has a uniform one, like U-BC.
+  if (.regime_has_scale(f$model)) {
     logistic <- f$model == "prob_bent_logistic"
     span <- range(out$fitted$year)
     out$kernels <- do.call(rbind, lapply(seq_len(f$breaks), function(j) {
@@ -87,14 +89,14 @@
   id <- .series_identity(out, language = language)
   keys <- c(fit = paste(.tr(language, "Ajuste", "Fit"), "\u2014", .series_model_label(out$model, language)),
             kernel = .tr(language, "Kernel recuperado do limiar", "Recovered threshold kernel"))
-  cp <- out$change_points
+  cp <- out$change_points; quantiles <- out$fit$kernel_quantiles %||% c(.1, .9)
   p <- ggplot2::ggplot()
   if (nrow(out$transition_bands)) p <- p +
     ggplot2::geom_rect(data = out$transition_bands,
       ggplot2::aes(xmin = lower, xmax = upper, ymin = -Inf, ymax = Inf, fill = "band"), alpha = .16) +
     ggplot2::scale_fill_manual(values = c(band = id$colour), name = NULL,
-      labels = .tr(language, "Faixa de transi\u00e7\u00e3o (quantis 10%\u201390% do limiar)",
-                   "Transition band (threshold quantiles 10%\u201390%)"))
+      labels = sprintf(.tr(language, "Dura\u00e7\u00e3o da transi\u00e7\u00e3o (quantis %g%%\u2013%g%% do limiar)",
+                           "Transition duration (threshold quantiles %g%%\u2013%g%%)"), 100 * quantiles[1], 100 * quantiles[2]))
   if (nrow(cp)) p <- p + ggplot2::geom_vline(xintercept = cp$estimate, linetype = "22", colour = "grey25", linewidth = .45)
   sec <- ggplot2::waiver()
   if (nrow(out$kernels)) {
@@ -151,6 +153,29 @@
       caption = .tr(language,
         "Ponto: estimativa pontual. Barra: IC percentil. Pontos cinza: r\u00e9plicas bootstrap.",
         "Point: estimate. Bar: percentile CI. Grey dots: bootstrap replicates."))
+}
+
+.series_rate_label <- function(metadata, language) {
+  unit <- metadata$area_unit %||% "km2"
+  paste0(.tr(language, "Taxa m\u00e9dia", "Mean rate"), " (", if (unit == "km2") "km\u00b2" else unit, .tr(language, "/ano)", "/year)"))
+}
+
+# Mean rate of the fitted curve in each regime, with its bootstrap interval.
+.series_rate_plot <- function(out, language = "pt") {
+  d <- out$regimes
+  d$label <- factor(sprintf("%.1f\u2013%.1f", d$start, d$end), levels = rev(sprintf("%.1f\u2013%.1f", d$start, d$end)))
+  ggplot2::ggplot(d, ggplot2::aes(y = label)) +
+    ggplot2::geom_vline(xintercept = 0, colour = "grey40", linewidth = .4) +
+    ggplot2::geom_errorbar(ggplot2::aes(xmin = mean_rate_low, xmax = mean_rate_high), orientation = "y",
+                           width = .25, linewidth = .9, colour = "#9C3026", na.rm = TRUE) +
+    ggplot2::geom_point(ggplot2::aes(x = mean_rate), shape = 21, size = 3.2, stroke = .9,
+                        fill = .series_identity(out)$colour, colour = "grey10") +
+    .series_theme() +
+    ggplot2::labs(x = .series_rate_label(out$metadata, language), y = .tr(language, "Regime (anos)", "Regime (years)"),
+      subtitle = paste0(.series_identity(out, language = language)$label, " \u2014 ",
+                        .tr(language, "IC bootstrap ", "Bootstrap CI "), 100 * out$level, "%"),
+      caption = .tr(language, "Taxa m\u00e9dia da curva ajustada entre transi\u00e7\u00f5es vizinhas.",
+                    "Mean rate of the fitted curve between neighbouring transitions."))
 }
 
 # Darkens light dictionary colours for thin lines and outlines; fills keep the
